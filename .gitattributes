@@ -1,0 +1,7 @@
+# Keep LF line endings everywhere: these files are uploaded to a Linux server as they are.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.woff2 binary

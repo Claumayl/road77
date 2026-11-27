@@ -1,0 +1,19 @@
+# build output (recreate with: node build.mjs)
+dist/
+
+node_modules/
+__pycache__/
+
+# never commit server credentials
+.env
+.env.*
+.ftpconfig
+.ftppass
+sftp.json
+*.ftp-credentials
+
+.DS_Store
+Thumbs.db
+
+# copy of the previous live site, downloaded before the first deploy
+backup/

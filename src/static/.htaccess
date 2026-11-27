@@ -1,0 +1,54 @@
+# Road77 site rules.
+# tools/deploy.py places this file inside a "BEGIN road77 / END road77" block in the
+# server's .htaccess and leaves everything else there (such as cPanel's PHP handler)
+# exactly as it is.
+
+ErrorDocument 404 /404.html
+Options -Indexes
+AddDefaultCharset UTF-8
+
+# Pages of the previous (2014) site now lead to the matching part of the new one.
+# Temporary (302) on purpose: the old files are still on the server, so removing
+# these lines brings the old pages back.
+Redirect 302 /despre.html /#about
+Redirect 302 /servicii.html /#services
+Redirect 302 /preturi.html /#contact
+Redirect 302 /precomanda.html /#contact
+Redirect 302 /contact.html /#contact
+Redirect 302 /intrebari.html /
+
+# Uncomment once the SSL certificate is active on the hosting account:
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml text/plain
+</IfModule>
+
+# CSS and JS carry a ?v=<hash> that changes on every build, so long caching is safe.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 10 minutes"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
