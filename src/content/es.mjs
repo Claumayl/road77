@@ -4,9 +4,9 @@ export default {
   langName: 'Español',
 
   meta: {
-    title: 'Road77 · Transporte exprés internacional por toda Europa',
+    title: 'Road77 · Transporte exprés internacional con plataforma elevadora y ADR',
     description:
-      'Road77: transporte exprés internacional de mercancías en furgoneta. Viajes dedicados, grupaje y entregas urgentes en más de 30 ciudades de 15 países europeos. Pide presupuesto.',
+      'Road77: transporte exprés internacional de mercancías para empresas, con vehículos de 2,5 t y 3,5 t equipados con plataforma elevadora. Transporte ADR, almacenes en Burgos, Brașov y Reino Unido, rutas en 15 países europeos.',
   },
 
   brandLine: ['Transport Express', 'Internacional'],
@@ -16,34 +16,83 @@ export default {
 
   nav: {
     home: 'Inicio',
+    capabilities: 'Plataforma · ADR',
     services: 'Servicios',
-    about: 'Sobre nosotros',
-    coverage: 'Cobertura',
+    coverage: 'Almacenes',
+    about: 'Nosotros',
     contact: 'Contacto',
     quote: 'Pedir presupuesto',
   },
 
   hero: {
     eyebrow: 'Transporte exprés internacional · desde 2013',
-    title: ['Tu mercancía, en ruta', 'por <em>toda Europa</em>.'],
-    lead: 'De Lisboa a Estocolmo y de Aberdeen a Creta: bases y rutas en más de 30 ciudades de 15 países. Tu mercancía sale directa, en una furgoneta dedicada, y llega cuando lo prometimos.',
+    title: 'Transporte exprés con <em>plataforma elevadora</em> y <em>ADR</em> por toda Europa.',
+    lead: 'Vehículos de 2,5 t y 3,5 t, equipados con plataforma elevadora y preparados para mercancías peligrosas. Almacenes en Burgos, Brașov y Reino Unido, rutas dedicadas en 15 países europeos.',
     primary: 'Pedir presupuesto',
     secondary: 'Llámanos',
     imageAlt:
       'Una furgoneta y un camión ligero de Road77 en la autopista, con el mapa de Europa y las ciudades atendidas al fondo',
   },
 
+  // The drawing next to the headline: a tail lift loading ADR drums.
+  lift: {
+    alt: 'Una plataforma elevadora sube desde el suelo un palé con bidones ADR y lo carga en un vehículo de Road77',
+    lift: 'PLATAFORMA ELEVADORA',
+    adr: 'ADR',
+    caption: 'Bidones ADR elevados desde el suelo directamente al vehículo, sin muelle de carga y sin carretilla.',
+  },
+
   stats: [
     { value: '2013', label: 'el año en que salimos a la carretera' },
     { value: '13', label: 'años de transporte internacional' },
-    { value: '32', label: 'ciudades con bases y rutas' },
+    { value: '33', label: 'ciudades con bases y rutas' },
     { value: '15', label: 'países europeos cubiertos' },
   ],
+
+  capabilities: {
+    kicker: 'Equipamiento',
+    title: 'Plataforma elevadora y transporte ADR',
+    lead: 'Dos cosas que marcan la diferencia en un viaje exprés: cargamos en cualquier sitio, sin muelle, y transportamos mercancías peligrosas en condiciones ADR.',
+    items: [
+      {
+        icon: 'lift',
+        title: 'Plataforma elevadora',
+        text: 'Vehículos con plataforma elevadora hidráulica trasera. La mercancía sube desde el suelo directamente al vehículo, esté donde esté el punto de carga.',
+        points: [
+          'Carga y descarga directamente desde el suelo',
+          'Sin muelle de carga ni carretilla en destino',
+          'Palés, bidones, maquinaria y carga pesada',
+        ],
+      },
+      {
+        icon: 'adr',
+        title: 'Transporte ADR',
+        text: 'Transportamos mercancías peligrosas embaladas, con la misma rapidez que cualquier otro viaje exprés.',
+        points: [
+          'Conductores con carné ADR',
+          'Vehículos equipados y señalizados según ADR',
+          'Bidones, garrafas y mercancía paletizada',
+        ],
+      },
+      {
+        icon: 'depot',
+        title: 'Almacenes en Europa',
+        text: 'Burgos, Brașov y Reino Unido, además de bases en el resto de la red. Tu mercancía tiene dónde recogerse y desde dónde seguir su ruta.',
+        chips: ['Burgos', 'Brașov', 'Reino Unido'],
+      },
+      {
+        icon: 'van',
+        title: 'Flota de 2,5 t y 3,5 t',
+        text: 'Trabajamos con vehículos de 2,5 t y de 3,5 t y elegimos el adecuado para el volumen y el peso de tu mercancía.',
+        chips: ['2,5 t', '3,5 t'],
+      },
+    ],
+  },
 
   services: {
     kicker: 'Servicios',
     title: 'Qué transportamos y cómo',
-    lead: 'Trabajamos con furgonetas y camiones ligeros de hasta 3,5 toneladas: lo bastante grandes para tu mercancía y lo bastante rápidos para llegar a tiempo.',
+    lead: 'Viajes exprés para empresas, con vehículos de 2,5 t y 3,5 t: lo bastante grandes para tu mercancía y lo bastante rápidos para llegar a tiempo.',
     items: [
       {
         icon: 'van',
@@ -53,17 +102,17 @@ export default {
       {
         icon: 'boxes',
         title: 'Grupaje y palés',
-        text: '¿Solo tienes unos pocos palés o bultos? Los llevamos en una ruta ya planificada, a un precio justo para tu volumen.',
+        text: '¿Solo tienes unos pocos palés? Los llevamos en una ruta ya planificada, a un precio justo para tu volumen.',
       },
       {
         icon: 'route',
         title: 'Rutas regulares para empresas',
-        text: 'Rutas fijas, semanales o a demanda, para fabricantes, tiendas online y transitarios que necesitan un socio constante.',
+        text: 'Rutas fijas, semanales o a demanda, para fabricantes, distribuidores y transitarios que necesitan un socio constante.',
       },
       {
         icon: 'clock',
         title: 'Entregas urgentes',
-        text: 'Piezas, maquinaria, mercancía que no puede esperar. Salimos lo antes posible y mantienes contacto directo con el conductor.',
+        text: 'Piezas, maquinaria, mercancía que detiene la producción si se retrasa. Salimos lo antes posible y mantienes contacto directo con el conductor.',
       },
     ],
   },
@@ -73,9 +122,9 @@ export default {
     title: 'Nuestra historia',
     paragraphs: [
       'Todo empezó en 2013, por una necesidad: la de sobrevivir. Lo habíamos perdido todo por un error, pero aprendimos mucho y eso nos hizo más fuertes.',
-      'La historia de Road77 empieza con un Iveco, el vehículo que desde arriba se me dio elegir, y también reparar antes de ponerlo en carretera. No teníamos dinero para uno nuevo, ¡pero fue justo lo que hacía falta!',
-      'En 13 años de transporte he aprendido que la suerte no existe: Dios pone en tu camino a las personas adecuadas; solo tienes que no rendirte en los momentos difíciles y poner tu esperanza en Él. En los días duros, el sacrificio va de la mano de la lealtad. Cuida de no herir a quienes estuvieron a tu lado y no pises a nadie por un éxito falso…',
-      'La perfección no existe, al menos en las personas no la he encontrado, pero siempre se puede mejorar. Mentiría si dijera que somos los mejores, pero sí puedo decir que trabajamos en ello. Hemos crecido despacio y con paso firme, y eso me hace creer que hoy no somos un equipo, ¡sino una familia!',
+      'La historia de Road77 empieza con un Iveco que tuvimos que reparar antes de ponerlo en carretera. No teníamos dinero para uno nuevo, pero fue justo lo que hacía falta.',
+      'En 13 años de transporte hemos aprendido que la suerte no existe: Dios pone en tu camino a las personas adecuadas, y tú solo tienes que no rendirte en los momentos difíciles. En los días duros, el sacrificio va de la mano de la lealtad hacia quienes estuvieron a tu lado.',
+      'La perfección no existe, pero siempre se puede mejorar. No decimos que somos los mejores; decimos que trabajamos en ello cada día. Hemos crecido despacio y con paso firme, y hoy no somos solo un equipo, sino una familia.',
     ],
     quote: 'No somos un equipo, sino una familia.',
     signature: 'El fundador de Road77',
@@ -83,9 +132,18 @@ export default {
   },
 
   coverage: {
-    kicker: 'Bases y cobertura',
-    title: 'Dónde encontrarnos en el mapa',
-    lead: 'Estas son las ciudades donde tenemos bases y rutas frecuentes.',
+    kicker: 'Almacenes y cobertura',
+    title: 'Almacenes y bases en Europa',
+    lead: 'Los almacenes de Burgos, Brașov y Reino Unido son los puntos de apoyo de la red. Desde ellos y desde las demás bases cubrimos 33 ciudades en 15 países.',
+    depotTag: 'Almacén',
+    // `city` must match the spelling used in `regions` below, so the city gets marked there too.
+    depots: [
+      { city: 'Burgos', country: 'España', near: ['Madrid', 'Oporto', 'Lisboa'] },
+      { city: 'Brașov', country: 'Rumanía', near: ['Bucarest', 'Sofía', 'Atenas'] },
+      { city: 'Reino Unido', country: '', near: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton'] },
+    ],
+    citiesTitle: 'Ciudades con bases y rutas frecuentes',
+    stripLabel: 'Almacenes y bases',
     other: { title: '¿Otro destino?', text: 'Si tu ciudad no está en la lista, pregúntanos: casi siempre llegamos también allí.', cta: 'Pregúntanos' },
     regions: [
       { name: 'Reino Unido e Irlanda', cities: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton', 'Dublín'] },
@@ -94,7 +152,7 @@ export default {
       { name: 'Francia', cities: ['París', 'Lyon', 'Marsella'] },
       { name: 'España y Portugal', cities: ['Burgos', 'Madrid', 'Oporto', 'Lisboa'] },
       { name: 'Italia', cities: ['Turín', 'Milán', 'Bolonia'] },
-      { name: 'Rumanía, Bulgaria y Grecia', cities: ['Bucarest', 'Sofía', 'Atenas', 'Lefkada', 'Zakynthos', 'Creta'] },
+      { name: 'Rumanía, Bulgaria y Grecia', cities: ['Brașov', 'Bucarest', 'Sofía', 'Atenas', 'Lefkada', 'Zakynthos', 'Creta'] },
     ],
   },
 
@@ -104,7 +162,7 @@ export default {
     items: [
       {
         title: 'Nos cuentas qué hay que llevar',
-        text: 'Qué mercancía, desde dónde, hasta dónde y para cuándo. Una llamada, un mensaje de WhatsApp o el formulario de abajo.',
+        text: 'Qué mercancía, desde dónde, hasta dónde y para cuándo. Dinos también si es mercancía ADR o si hace falta plataforma elevadora.',
       },
       {
         title: 'Recibes el precio y la fecha',
@@ -127,7 +185,7 @@ export default {
     whatsappCta: 'Escríbenos por WhatsApp',
     whatsappText: '¡Hola! Me gustaría un presupuesto de transporte.',
     form: {
-      name: 'Nombre',
+      name: 'Persona de contacto',
       company: 'Empresa',
       phone: 'Teléfono',
       email: 'Correo electrónico',
@@ -135,8 +193,11 @@ export default {
       to: 'Entrega en',
       placePh: 'Ciudad, país',
       date: 'Fecha deseada',
+      needs: 'Requisitos especiales',
+      adr: 'Mercancía ADR',
+      lift: 'Se necesita plataforma elevadora',
       details: 'Detalles de la mercancía',
-      detailsPh: 'Qué transportamos, número de bultos o palés, peso, dimensiones…',
+      detailsPh: 'Tipo de mercancía, número de palés, peso, dimensiones, clase ADR si procede…',
       optional: 'opcional',
       submit: 'Enviar solicitud',
       sending: 'Enviando…',
@@ -150,7 +211,7 @@ export default {
   },
 
   footer: {
-    tagline: 'Transporte exprés internacional de mercancías, desde 2013.',
+    tagline: 'Transporte exprés internacional de mercancías, con plataforma elevadora y ADR. Desde 2013.',
     navTitle: 'Navegación',
     contactTitle: 'Contacto',
     langTitle: 'Idioma',

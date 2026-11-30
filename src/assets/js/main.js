@@ -1,4 +1,4 @@
-// Road77 - menu, active section highlight, quote form.
+// Road77 - menu, active section highlight, hero animation, scroll reveal, quote form.
 (function () {
   'use strict';
 
@@ -63,6 +63,43 @@
     window.addEventListener('resize', markActive);
   }
 
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- hero animation: stop it while the picture is off screen ---
+  var fx = document.querySelector('.hero-fx');
+  if (fx && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      fx.classList.toggle('is-paused', !entries[0].isIntersecting);
+    }).observe(fx);
+  }
+
+  // --- sections fade in as they are scrolled to ---
+  // Only what starts below the screen is hidden, so nothing visible ever flickers.
+  if (!calm && 'IntersectionObserver' in window) {
+    var reveal = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('in');
+          reveal.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    );
+    var groups = '.section-head, .caps > li, .cards > li, .depots > li, .sub-title, .regions > li, .steps > li, ' +
+      '.story-side, .story-text, .contact-info, .quote-form, .stats > div';
+    Array.prototype.forEach.call(document.querySelectorAll(groups), function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      // items of the same row come in one after another
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      if (el.tagName === 'LI' || el.parentNode.classList.contains('stats')) {
+        el.style.setProperty('--rd', (i % 4) * 0.08 + 's');
+      }
+      el.classList.add('reveal');
+      reveal.observe(el);
+    });
+  }
+
   // --- quote form ---
   var form = document.getElementById('quote-form');
   if (!form) return;
@@ -85,6 +122,9 @@
       if (!input || !input.value.trim()) return;
       var name = label.firstChild.textContent.trim();
       lines.push(name + ': ' + input.value.trim());
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('.check input:checked'), function (box) {
+      lines.push('[x] ' + box.parentNode.textContent.trim());
     });
     window.location.href =
       'mailto:' + form.dataset.email +

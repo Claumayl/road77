@@ -4,9 +4,9 @@ export default {
   langName: 'English',
 
   meta: {
-    title: 'Road77 · Express international transport across Europe',
+    title: 'Road77 · Express international freight with tail lift and ADR',
     description:
-      'Road77: express international freight transport by van. Dedicated runs, groupage and urgent deliveries in more than 30 cities across 15 European countries. Get a quote.',
+      'Road77: express international freight transport for businesses, with 2.5 t and 3.5 t vehicles fitted with a tail lift. ADR transport, depots in Burgos, Brașov and the UK, runs in 15 European countries.',
   },
 
   brandLine: ['Transport Express', 'International'],
@@ -16,34 +16,83 @@ export default {
 
   nav: {
     home: 'Home',
+    capabilities: 'Lift · ADR',
     services: 'Services',
+    coverage: 'Depots',
     about: 'About us',
-    coverage: 'Coverage',
     contact: 'Contact',
     quote: 'Get a quote',
   },
 
   hero: {
     eyebrow: 'Express international transport · since 2013',
-    title: ['Your cargo, on the road', 'across <em>all of Europe</em>.'],
-    lead: 'From Lisbon to Stockholm and from Aberdeen to Crete: bases and runs in more than 30 cities across 15 countries. Your cargo leaves directly, in a dedicated van, and arrives when we said it would.',
+    title: 'Express freight with <em>tail lift</em> and <em>ADR</em>, across Europe.',
+    lead: '2.5 t and 3.5 t vehicles, fitted with a tail lift and ready for dangerous goods. Depots in Burgos, Brașov and the UK, dedicated runs in 15 European countries.',
     primary: 'Get a quote',
     secondary: 'Call us',
     imageAlt:
       'A Road77 van and box truck on the motorway, with a map of Europe and the cities served behind them',
   },
 
+  // The drawing next to the headline: a tail lift loading ADR drums.
+  lift: {
+    alt: 'A tail lift raises a pallet of ADR drums from the ground and loads it into a Road77 vehicle',
+    lift: 'TAIL LIFT',
+    adr: 'ADR',
+    caption: 'ADR drums lifted from the ground straight into the vehicle, with no loading dock and no forklift.',
+  },
+
   stats: [
     { value: '2013', label: 'the year we hit the road' },
     { value: '13', label: 'years of international transport' },
-    { value: '32', label: 'cities with bases and runs' },
+    { value: '33', label: 'cities with bases and runs' },
     { value: '15', label: 'European countries covered' },
   ],
+
+  capabilities: {
+    kicker: 'Equipment',
+    title: 'Tail lift and ADR transport',
+    lead: 'Two things that make the difference on an express run: we load anywhere, with no dock, and we carry dangerous goods under ADR.',
+    items: [
+      {
+        icon: 'lift',
+        title: 'Tail lift',
+        text: 'Vehicles with a hydraulic tail lift at the rear. The cargo goes from the ground straight into the vehicle, wherever the loading point is.',
+        points: [
+          'Loading and unloading straight from the ground',
+          'No loading dock and no forklift needed on site',
+          'Pallets, drums, machinery and heavy cargo',
+        ],
+      },
+      {
+        icon: 'adr',
+        title: 'ADR transport',
+        text: 'We carry packaged dangerous goods at the same speed as any other express run.',
+        points: [
+          'ADR-certified drivers',
+          'Vehicles equipped and marked to ADR requirements',
+          'Drums, canisters and palletised cargo',
+        ],
+      },
+      {
+        icon: 'depot',
+        title: 'Depots in Europe',
+        text: 'Burgos, Brașov and the UK, plus bases across the rest of the network. Your cargo has somewhere to be collected and somewhere to leave from.',
+        chips: ['Burgos', 'Brașov', 'United Kingdom'],
+      },
+      {
+        icon: 'van',
+        title: '2.5 t and 3.5 t fleet',
+        text: 'We run 2.5 t and 3.5 t vehicles and choose the right one for the volume and weight of your cargo.',
+        chips: ['2.5 t', '3.5 t'],
+      },
+    ],
+  },
 
   services: {
     kicker: 'Services',
     title: 'What we carry, and how',
-    lead: 'We run vans and light trucks of up to 3.5 tonnes: big enough for your cargo, fast enough to get it there on time.',
+    lead: 'Express runs for businesses, with 2.5 t and 3.5 t vehicles: big enough for your cargo, fast enough to get it there on time.',
     items: [
       {
         icon: 'van',
@@ -53,17 +102,17 @@ export default {
       {
         icon: 'boxes',
         title: 'Groupage and pallets',
-        text: 'Only a few pallets or parcels? We take them on a run that is already planned, at a fair price for your volume.',
+        text: 'Only a few pallets? We take them on a run that is already planned, at a fair price for your volume.',
       },
       {
         icon: 'route',
         title: 'Regular runs for businesses',
-        text: 'Fixed routes, weekly or on request, for manufacturers, online shops and freight forwarders who need a steady partner.',
+        text: 'Fixed routes, weekly or on request, for manufacturers, distributors and freight forwarders who need a steady partner.',
       },
       {
         icon: 'clock',
         title: 'Urgent deliveries',
-        text: 'Parts, equipment, cargo that cannot wait. We leave as soon as possible and you stay in direct contact with the driver.',
+        text: 'Parts, machinery, cargo that stops production if it is late. We leave as soon as possible and you stay in direct contact with the driver.',
       },
     ],
   },
@@ -73,9 +122,9 @@ export default {
     title: 'Our story',
     paragraphs: [
       'It all started in 2013, out of a need: the need to survive. We had lost everything through a mistake, but we learned a lot, and it made us stronger.',
-      'The Road77 story begins with an Iveco, the van I was guided from above to choose, and to repair before putting it on the road. We had no money for a new one, but it was exactly what we needed!',
-      'In 13 years of transport I have learned that there is no such thing as luck: God puts the right people in your path. You just have to hold on through the hard times and place your hope in Him. On the hard days, sacrifice goes hand in hand with loyalty. Take care not to hurt those who stood by you, and do not step on people for a false success…',
-      'Perfection does not exist, at least I have never met it in people, but there is always room to do better. I would be lying if I said we are the best, but I can say we are working on it. We have grown slowly and surely, and that makes me believe that today we are not a team, but a family!',
+      'The Road77 story begins with an Iveco that we had to repair before putting it on the road. We had no money for a new one, but it was exactly what we needed.',
+      'In 13 years of transport we have learned that there is no such thing as luck: God puts the right people in your path, and you just have to hold on through the hard times. On the hard days, sacrifice goes hand in hand with loyalty to those who stood by you.',
+      'Perfection does not exist, but there is always room to do better. We do not say we are the best; we say we work on it every day. We have grown slowly and surely, and today we are not just a team, but a family.',
     ],
     quote: 'We are not a team, but a family.',
     signature: 'The founder of Road77',
@@ -83,9 +132,18 @@ export default {
   },
 
   coverage: {
-    kicker: 'Bases and coverage',
-    title: 'Where to find us on the map',
-    lead: 'These are the cities where we have bases and frequent runs.',
+    kicker: 'Depots and coverage',
+    title: 'Depots and bases in Europe',
+    lead: 'The depots in Burgos, Brașov and the UK are the anchor points of the network. From there and from our other bases we cover 33 cities in 15 countries.',
+    depotTag: 'Depot',
+    // `city` must match the spelling used in `regions` below, so the city gets marked there too.
+    depots: [
+      { city: 'Burgos', country: 'Spain', near: ['Madrid', 'Porto', 'Lisbon'] },
+      { city: 'Brașov', country: 'Romania', near: ['Bucharest', 'Sofia', 'Athens'] },
+      { city: 'United Kingdom', country: '', near: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton'] },
+    ],
+    citiesTitle: 'Cities with bases and frequent runs',
+    stripLabel: 'Depots and bases',
     other: { title: 'Somewhere else?', text: 'If your city is not on the list, ask us: most of the time we go there too.', cta: 'Ask us' },
     regions: [
       { name: 'United Kingdom and Ireland', cities: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton', 'Dublin'] },
@@ -94,7 +152,7 @@ export default {
       { name: 'France', cities: ['Paris', 'Lyon', 'Marseille'] },
       { name: 'Spain and Portugal', cities: ['Burgos', 'Madrid', 'Porto', 'Lisbon'] },
       { name: 'Italy', cities: ['Turin', 'Milan', 'Bologna'] },
-      { name: 'Romania, Bulgaria and Greece', cities: ['Bucharest', 'Sofia', 'Athens', 'Lefkada', 'Zakynthos', 'Crete'] },
+      { name: 'Romania, Bulgaria and Greece', cities: ['Brașov', 'Bucharest', 'Sofia', 'Athens', 'Lefkada', 'Zakynthos', 'Crete'] },
     ],
   },
 
@@ -104,7 +162,7 @@ export default {
     items: [
       {
         title: 'Tell us what needs moving',
-        text: 'What cargo, from where, to where and by when. A phone call, a WhatsApp message or the form below.',
+        text: 'What cargo, from where, to where and by when. Tell us too if it is ADR cargo or if a tail lift is needed.',
       },
       {
         title: 'Get the price and the date',
@@ -127,7 +185,7 @@ export default {
     whatsappCta: 'Message us on WhatsApp',
     whatsappText: 'Hello! I would like a transport quote.',
     form: {
-      name: 'Name',
+      name: 'Contact person',
       company: 'Company',
       phone: 'Phone',
       email: 'E-mail',
@@ -135,8 +193,11 @@ export default {
       to: 'Delivery to',
       placePh: 'City, country',
       date: 'Preferred date',
+      needs: 'Special requirements',
+      adr: 'ADR cargo',
+      lift: 'Tail lift needed',
       details: 'Cargo details',
-      detailsPh: 'What we are carrying, number of parcels or pallets, weight, dimensions…',
+      detailsPh: 'Type of cargo, number of pallets, weight, dimensions, ADR class if applicable…',
       optional: 'optional',
       submit: 'Send request',
       sending: 'Sending…',
@@ -150,7 +211,7 @@ export default {
   },
 
   footer: {
-    tagline: 'Express international freight transport, since 2013.',
+    tagline: 'Express international freight transport, with tail lift and ADR. Since 2013.',
     navTitle: 'Navigation',
     contactTitle: 'Contact',
     langTitle: 'Language',

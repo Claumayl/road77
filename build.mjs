@@ -8,7 +8,8 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { site } from './src/site.mjs';
-import { faviconSvg, renderHome, renderNotFound } from './src/page.mjs';
+import { iconSvg } from './src/logo.mjs';
+import { renderHome, renderNotFound } from './src/page.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const src = join(root, 'src');
@@ -29,7 +30,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(join(src, 'assets'), join(dist, 'assets'), { recursive: true });
 await cp(join(src, 'static'), dist, { recursive: true });
-await writeFile(join(dist, 'assets/img/favicon.svg'), faviconSvg());
+await writeFile(join(dist, 'assets/img/favicon.svg'), iconSvg());
 
 for (const code of site.languages) {
   const isDefault = code === defaultLang;

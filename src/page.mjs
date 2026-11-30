@@ -1,7 +1,10 @@
 // Page templates. Each function returns a complete HTML document as a string.
-// Text comes from src/content/<lang>.mjs, company details from src/site.mjs.
+// Text comes from src/content/<lang>.mjs, company details from src/site.mjs,
+// the logo from src/logo.mjs and the animated drawings from src/scenes.mjs.
 
 import { site } from './site.mjs';
+import { logo } from './logo.mjs';
+import { heroFx, liftScene } from './scenes.mjs';
 
 const esc = (s) =>
   String(s)
@@ -9,30 +12,6 @@ const esc = (s) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-
-const SHIELD =
-  'M60 3C52 11 38 15 24 9L9 21C16 33 13 45 8 56C2 74 6 92 22 102C38 110 52 116 60 127C68 116 82 110 98 102C114 92 118 74 112 56C107 45 104 33 111 21L96 9C82 15 68 11 60 3Z';
-const SEVEN = '3,0 36,0 34,9 17,44 5,44 21,11 0,11';
-
-/** The flat Road77 shield. Text uses the page fonts, so it is always inlined. */
-export const logo = (cls = 'logo-mark') => `
-<svg class="${cls}" viewBox="0 0 120 130" aria-hidden="true" focusable="false">
-  <path d="${SHIELD}" fill="#14161a" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="${SHIELD}" transform="translate(60 65) scale(.875) translate(-60 -65)" fill="#f7b516"/>
-  <path d="${SHIELD}" transform="translate(60 65) scale(.79) translate(-60 -65)" fill="none" stroke="#14161a" stroke-width="1.8"/>
-  <path d="M25.5 41h69" stroke="#14161a" stroke-width="2.4"/>
-  <text x="60.7" y="36.5" text-anchor="middle" font-family="'Barlow Condensed',Arial,sans-serif" font-weight="700" font-size="18" letter-spacing="1.5" fill="#14161a">ROAD</text>
-  <g fill="#14161a"><polygon points="${SEVEN}" transform="translate(27 45.5) scale(.88)"/><polygon points="${SEVEN}" transform="translate(61 45.5) scale(.88)"/></g>
-  <text x="60.3" y="95" text-anchor="middle" font-family="'Barlow Condensed',Arial,sans-serif" font-weight="700" font-size="6.8" letter-spacing=".5" fill="#14161a">INTERNATIONAL</text>
-</svg>`;
-
-/** Standalone favicon: shield and the two sevens only, no text (no fonts needed). */
-export const faviconSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130">
-  <path d="${SHIELD}" fill="#14161a" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="${SHIELD}" transform="translate(60 65) scale(.875) translate(-60 -65)" fill="#f7b516"/>
-  <g fill="#14161a"><polygon points="${SEVEN}" transform="translate(13 30) scale(1.25)"/><polygon points="${SEVEN}" transform="translate(60 30) scale(1.25)"/></g>
-</svg>
-`;
 
 const icons = {
   van: '<path d="M2 7h11v9H2zM13 10h4.5l3.5 3.2V16h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
@@ -44,6 +23,10 @@ const icons = {
   mail: '<path d="M3 5.500h18v13H3z"/><path d="m3.500 6 8.500 7 8.500-7"/>',
   chat: '<path d="M20.500 11.500a8.500 8.500 0 0 1-12.600 7.400L3.500 20l1.200-4.200A8.500 8.500 0 1 1 20.500 11.500z"/>',
   arrow: '<path d="M4 12h15M13.500 6.500 19 12l-5.500 5.500"/>',
+  lift: '<path d="M2.500 4h9.500v10.500H2.500z"/><circle cx="6.500" cy="17.500" r="2"/><path d="M12 14.500v4.500h9.500M17 14.500V6M14 9l3-3 3 3"/>',
+  adr: '<path d="M12 2.500 21.500 12 12 21.500 2.500 12z"/><path d="M12 7.500c.700 2.300 2.800 3.100 2.800 5.500a2.800 2.800 0 0 1-5.600 0c0-1.100.500-1.800 1.100-2.500.300.900.800 1.100 1.100.900-.300-1.400 0-2.800.600-3.900z"/>',
+  depot: '<path d="M3 20.500V9.500l9-5 9 5v11"/><path d="M7 20.500v-7.500h10v7.500M7 16.700h10"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
 };
 const icon = (name, cls = 'icon') =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
@@ -112,9 +95,10 @@ function langSwitch(t, base, cls) {
 function header(t, base, home) {
   const links = [
     ['top', t.nav.home],
+    ['capabilities', t.nav.capabilities],
     ['services', t.nav.services],
-    ['about', t.nav.about],
     ['coverage', t.nav.coverage],
+    ['about', t.nav.about],
     ['contact', t.nav.contact],
   ];
   return `<a class="skip" href="#main">${esc(t.skip)}</a>
@@ -153,9 +137,10 @@ function footer(t, base, home) {
     <div>
       <h2 class="footer-title">${esc(t.footer.navTitle)}</h2>
       <ul class="footer-list">
+        <li><a href="${home}#capabilities">${esc(t.capabilities.title)}</a></li>
         <li><a href="${home}#services">${esc(t.nav.services)}</a></li>
+        <li><a href="${home}#coverage">${esc(t.coverage.kicker)}</a></li>
         <li><a href="${home}#about">${esc(t.nav.about)}</a></li>
-        <li><a href="${home}#coverage">${esc(t.nav.coverage)}</a></li>
         <li><a href="${home}#contact">${esc(t.nav.quote)}</a></li>
       </ul>
     </div>
@@ -193,8 +178,8 @@ function quoteForm(t, base) {
           <input id="q-name" name="name" type="text" autocomplete="name" maxlength="100" required>
         </div>
         <div class="field">
-          <label for="q-company">${esc(f.company)} ${opt}</label>
-          <input id="q-company" name="company" type="text" autocomplete="organization" maxlength="100">
+          <label for="q-company">${esc(f.company)}</label>
+          <input id="q-company" name="company" type="text" autocomplete="organization" maxlength="100" required>
         </div>
         <div class="field">
           <label for="q-phone">${esc(f.phone)}</label>
@@ -216,6 +201,11 @@ function quoteForm(t, base) {
           <label for="q-date">${esc(f.date)} ${opt}</label>
           <input id="q-date" name="date" type="date">
         </div>
+        <fieldset class="checks field-wide">
+          <legend>${esc(f.needs)} ${opt}</legend>
+          <label class="check"><input type="checkbox" name="adr" value="1"><span>${esc(f.adr)}</span></label>
+          <label class="check"><input type="checkbox" name="lift" value="1"><span>${esc(f.lift)}</span></label>
+        </fieldset>
         <div class="field field-wide">
           <label for="q-details">${esc(f.details)}</label>
           <textarea id="q-details" name="details" rows="4" placeholder="${esc(f.detailsPh)}" maxlength="3000" required></textarea>
@@ -230,8 +220,14 @@ function quoteForm(t, base) {
 
 export function renderHome(t, { base, version }) {
   const img = `${base}assets/img/`;
-  const cities = t.coverage.regions.flatMap((r) => r.cities);
   const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t.contact.whatsappText)}`;
+  const depotCities = new Set(t.coverage.depots.map((d) => d.city));
+  const cities = t.coverage.regions.flatMap((r) => r.cities);
+  // The moving strip under the picture: the list twice in a row, so it loops without a gap.
+  const stripList = (hidden) => `<ul class="ticker-list"${hidden ? ' aria-hidden="true"' : ''}>
+          ${cities.map((c) => `<li${depotCities.has(c) ? ' class="is-depot"' : ''}>${depotCities.has(c) ? icon('depot') : ''}${esc(c)}</li>`).join('')}
+        </ul>`;
+  const title = Array.isArray(t.hero.title) ? t.hero.title.join('<br>') : t.hero.title;
 
   return `<!doctype html>
 <html lang="${t.code}">
@@ -243,28 +239,63 @@ ${header(t, base, '')}
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-copy">
-      <p class="eyebrow">${esc(t.hero.eyebrow)}</p>
-      <h1 id="hero-title">${t.hero.title.join('<br>')}</h1>
-      <p class="lead">${esc(t.hero.lead)}</p>
-      <div class="actions">
-        <a class="btn btn-primary btn-lg" href="#contact">${esc(t.hero.primary)} ${icon('arrow')}</a>
-        <a class="btn btn-ghost btn-lg" href="tel:${site.phoneRaw}">${icon('phone')} ${esc(t.hero.secondary)}: ${esc(site.phone)}</a>
-      </div>
-    </div>
     <div class="hero-visual">
       <picture>
         <source media="(max-width: 640px)" srcset="${img}hero-mobile.webp" type="image/webp" width="970" height="620">
         <source srcset="${img}hero-1280.webp 1280w, ${img}hero-2048.webp 2048w" sizes="100vw" type="image/webp">
         <img src="${img}hero-1600.jpg" width="2048" height="870" alt="${esc(t.hero.imageAlt)}" fetchpriority="high">
       </picture>
+      ${heroFx(t)}
     </div>
     <div class="city-strip">
-      <p class="wrap"><strong>${esc(t.coverage.kicker)}:</strong> ${cities.map((c) => `<span>${esc(c)}</span>`).join(' ')}</p>
+      <div class="wrap strip-row">
+        <strong class="strip-label">${esc(t.coverage.stripLabel)}</strong>
+        <div class="ticker">
+        ${stripList(false)}
+        ${stripList(true)}
+        </div>
+      </div>
+    </div>
+    <div class="wrap hero-main">
+      <div class="hero-copy">
+        <p class="eyebrow">${esc(t.hero.eyebrow)}</p>
+        <h1 id="hero-title">${title}</h1>
+        <p class="lead">${esc(t.hero.lead)}</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="#contact">${esc(t.hero.primary)} ${icon('arrow')}</a>
+          <a class="btn btn-ghost btn-lg" href="tel:${site.phoneRaw}">${icon('phone')} ${esc(t.hero.secondary)}: ${esc(site.phone)}</a>
+        </div>
+      </div>
+      <figure class="lift-card">
+        ${liftScene(t)}
+        <figcaption>${esc(t.lift.caption)}</figcaption>
+      </figure>
     </div>
     <dl class="wrap stats">
       ${t.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('\n      ')}
     </dl>
+  </section>
+
+  <section class="section band" id="capabilities" aria-labelledby="capabilities-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">${esc(t.capabilities.kicker)}</p>
+        <h2 id="capabilities-title">${esc(t.capabilities.title)}</h2>
+        <p class="lead">${esc(t.capabilities.lead)}</p>
+      </header>
+      <ul class="caps">
+        ${t.capabilities.items
+          .map(
+            (c) => `<li class="cap${c.points ? ' cap-key' : ''}">
+          ${icon(c.icon, 'icon cap-icon')}
+          <h3>${esc(c.title)}</h3>
+          <p>${esc(c.text)}</p>
+          ${c.points ? `<ul class="ticks">${c.points.map((p) => `<li>${icon('check')}${esc(p)}</li>`).join('')}</ul>` : ''}${c.chips ? `<ul class="tags">${c.chips.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+        </li>`
+          )
+          .join('\n        ')}
+      </ul>
+    </div>
   </section>
 
   <section class="section" id="services" aria-labelledby="services-title">
@@ -289,41 +320,37 @@ ${header(t, base, '')}
     </div>
   </section>
 
-  <section class="section story" id="about" aria-labelledby="about-title">
-    <div class="wrap story-grid">
-      <div class="story-side">
-        <p class="kicker">${esc(t.story.kicker)}</p>
-        <h2 id="about-title">${esc(t.story.title)}</h2>
-        <img class="plate" src="${img}brand-band.webp" width="1580" height="620" loading="lazy" alt="${esc(t.story.imageAlt)}">
-        <blockquote class="pull">
-          <p>${esc(t.story.quote)}</p>
-          <footer>${esc(t.story.signature)}</footer>
-        </blockquote>
-      </div>
-      <div class="story-text">
-        ${t.story.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n        ')}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="coverage" aria-labelledby="coverage-title">
+  <section class="section band" id="coverage" aria-labelledby="coverage-title">
     <div class="wrap">
       <header class="section-head">
         <p class="kicker">${esc(t.coverage.kicker)}</p>
         <h2 id="coverage-title">${esc(t.coverage.title)}</h2>
         <p class="lead">${esc(t.coverage.lead)}</p>
       </header>
+      <ul class="depots">
+        ${t.coverage.depots
+          .map(
+            (d) => `<li class="depot">
+          ${icon('depot', 'icon depot-icon')}
+          <p class="depot-tag">${esc(t.coverage.depotTag)}</p>
+          <h3>${esc(d.city)}${d.country ? ` <span>${esc(d.country)}</span>` : ''}</h3>
+          <p class="depot-near">${d.near.map(esc).join(' · ')}</p>
+        </li>`
+          )
+          .join('\n        ')}
+      </ul>
+      <h3 class="sub-title">${esc(t.coverage.citiesTitle)}</h3>
       <ul class="regions">
         ${t.coverage.regions
           .map(
             (r) => `<li class="region">
-          <h3>${esc(r.name)}</h3>
-          <ul class="chips">${r.cities.map((c) => `<li>${icon('pin')}${esc(c)}</li>`).join('')}</ul>
+          <h4>${esc(r.name)}</h4>
+          <ul class="chips">${r.cities.map((c) => (depotCities.has(c) ? `<li class="is-depot">${icon('depot')}${esc(c)}</li>` : `<li>${icon('pin')}${esc(c)}</li>`)).join('')}</ul>
         </li>`
           )
           .join('\n        ')}
         <li class="region region-other">
-          <h3>${esc(t.coverage.other.title)}</h3>
+          <h4>${esc(t.coverage.other.title)}</h4>
           <p>${esc(t.coverage.other.text)}</p>
           <a class="btn btn-ghost" href="#contact">${esc(t.coverage.other.cta)} ${icon('arrow')}</a>
         </li>
@@ -331,7 +358,7 @@ ${header(t, base, '')}
     </div>
   </section>
 
-  <section class="section steps-section" aria-labelledby="steps-title">
+  <section class="section" aria-labelledby="steps-title">
     <div class="wrap">
       <header class="section-head">
         <p class="kicker">${esc(t.steps.kicker)}</p>
@@ -348,6 +375,23 @@ ${header(t, base, '')}
           )
           .join('\n        ')}
       </ol>
+    </div>
+  </section>
+
+  <section class="section story" id="about" aria-labelledby="about-title">
+    <div class="wrap story-grid">
+      <div class="story-side">
+        <p class="kicker">${esc(t.story.kicker)}</p>
+        <h2 id="about-title">${esc(t.story.title)}</h2>
+        <img class="plate" src="${img}brand-band.webp" width="1580" height="620" loading="lazy" alt="${esc(t.story.imageAlt)}">
+        <blockquote class="pull">
+          <p>${esc(t.story.quote)}</p>
+          <footer>${esc(t.story.signature)}</footer>
+        </blockquote>
+      </div>
+      <div class="story-text">
+        ${t.story.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n        ')}
+      </div>
     </div>
   </section>
 

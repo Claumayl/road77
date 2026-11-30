@@ -7,6 +7,10 @@ design/mockup-hero.jpg  - the homepage mockup. The menu at the top and the
                           city strip at the bottom are baked into the picture,
                           so both are cropped away and rebuilt as real HTML.
 design/brand-banner.jpg - the 3D shield + "Road77.eu" on the yellow map paper.
+
+The animated layer over the hero picture (src/scenes.mjs) is positioned on the
+2048 x 870 crop made here, and on the phone crop below. Change either crop and
+the pins and streaks have to be placed again.
 """
 import random
 from pathlib import Path

@@ -70,19 +70,22 @@ $from    = line('from', 120);
 $to      = line('to', 120);
 $date    = line('date', 20);
 $details = trim(cut(str_replace("\r", '', posted('details')), 3000));
+$adr     = posted('adr') === '1';   // tick box: ADR cargo
+$lift    = posted('lift') === '1';  // tick box: tail lift needed
 
 if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     finish(false, 422, $wantsJson, $lang, $DEFAULT_LANG);
 }
-if ($name === '' || $phone === '' || $from === '' || $to === '' || $details === '') {
+// The company is required: quotes are for businesses.
+if ($name === '' || $company === '' || $phone === '' || $from === '' || $to === '' || $details === '') {
     finish(false, 422, $wantsJson, $lang, $DEFAULT_LANG);
 }
 
 $body = implode("\n", array(
     'Cerere de ofertă de pe road77.ro (' . strtoupper($lang) . ')',
     '',
-    'Nume:     ' . $name,
-    'Firmă:    ' . ($company !== '' ? $company : '-'),
+    'Firmă:    ' . $company,
+    'Contact:  ' . $name,
     'Telefon:  ' . $phone,
     'E-mail:   ' . ($email !== '' ? $email : '-'),
     '',
@@ -90,12 +93,16 @@ $body = implode("\n", array(
     'Livrare:  ' . $to,
     'Data:     ' . ($date !== '' ? $date : '-'),
     '',
+    'ADR:      ' . ($adr ? 'DA' : 'nu'),
+    'Lift:     ' . ($lift ? 'DA' : 'nu'),
+    '',
     'Detalii marfă:',
     $details,
     '',
 ));
 
-$subject = '=?UTF-8?B?' . base64_encode('Cerere ofertă: ' . $from . ' → ' . $to) . '?=';
+$flags   = ($adr ? ' [ADR]' : '') . ($lift ? ' [LIFT]' : '');
+$subject = '=?UTF-8?B?' . base64_encode('Cerere ofertă' . $flags . ': ' . $company . ', ' . $from . ' → ' . $to) . '?=';
 $headers = array(
     'From: Road77 <' . $MAIL_FROM . '>',
     'MIME-Version: 1.0',
