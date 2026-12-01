@@ -30,11 +30,12 @@ const body = (p, extra = '') => `<g clip-path="url(#${p}c)">
 
 let count = 0;
 
-/** The full logo, inlined in the page. Each copy gets its own ids. */
-export function logo(cls = 'logo-mark') {
+/** The full logo, inlined in the page. Each copy gets its own ids.
+ *  `attrs` places it inside another drawing, e.g. 'x="10" y="20" width="40" height="41"'. */
+export function logo(cls = 'logo-mark', attrs = '') {
   const p = `r77-${++count}`;
   return `
-<svg class="${cls}" viewBox="0 0 120 123.5" aria-hidden="true" focusable="false">
+<svg class="${cls}" viewBox="0 0 120 123.5"${attrs ? ` ${attrs}` : ''} aria-hidden="true" focusable="false">
   <defs>
     <path id="${p}" d="${SHIELD}"/>
     <clipPath id="${p}c"><use href="#${p}"/></clipPath>

@@ -1,140 +1,402 @@
-// Animated pieces of the home page:
-//   heroFx()    - the layer over the hero picture (pulsing pins, light streaks, depot markers)
-//   liftScene() - the drawing of a tail lift loading ADR drums
-// All motion is in CSS (src/assets/css/style.css). This file only places the elements.
+// Drawn pieces of the home page:
+//   svgDefs()    - patterns and gradients shared by every drawing (placed once per page)
+//   heroScene()  - the top of the page: the map of Europe with the Road77 network, and the
+//                  road with two trucks that drive as the page is scrolled
+//   truck()      - a Road77 truck, side view from behind, with its tail lift and ADR marks
+//   adrSign()    - an ADR orange plate and a class 3 placard
+//   liftScene()  - the drawing of a tail lift loading ADR drums
+// Motion is in CSS (src/assets/css/style.css), driven on scroll by src/assets/js/main.js.
 
-// The hero picture is 2048 x 870. Every position below is in those pixels, and is
-// turned into percentages, so the layer stays glued to the picture at any size.
-const W = 2048;
-const H = 870;
-const pct = (v, of) => `${((v / of) * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
+import { H, W, project } from './geo.mjs';
+import { logo } from './logo.mjs';
+import { CITIES, COUNTRY_LABELS, DEPOTS, MAIN_ROUTE, ROUTES, SEA_LABELS, WAYPOINTS } from './network.mjs';
 
-// Where each pin of the picture touches the map.
-const PINS = [
-  [221, 438], // Lisbon
-  [318, 376], // Porto
-  [488, 409], // Madrid
-  [652, 136], // Dublin
-  [726, 93], // Glasgow
-  [763, 60], // Aberdeen
-  [797, 81], // Liverpool
-  [765, 163], // Cardiff
-  [803, 170], // Luton
-  [954, 183], // Rotterdam
-  [942, 205], // Ghent
-  [862, 253], // Paris
-  [928, 319], // Lyon
-  [928, 373], // Marseille
-  [1072, 346], // Turin
-  [1096, 326], // Bologna
-  [1132, 161], // Hamburg
-  [1037, 200], // Wuppertal
-  [1061, 271], // Karlsruhe
-  [1184, 245], // Nuremberg
-  [1152, 36], // Oslo
-  [1178, 77], // Gothenburg
-  [1203, 118], // Copenhagen
-  [1330, 44], // Stockholm
-  [1766, 345], // Bucharest
-  [1696, 391], // Sofia
-  [1706, 492], // Lefkada
-  [1714, 523], // Zakynthos
-];
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const r1 = (n) => Math.round(n * 10) / 10;
+const pt = ([x, y]) => `${r1(x)} ${r1(y)}`;
+const posOf = (id) => project(CITIES[id] ? CITIES[id].at : WAYPOINTS[id]);
 
-// Depots get a stronger, yellow pulse and a tag. Burgos is already in the picture;
-// Brașov is not, so its pin and name are drawn here.
-const BURGOS = [498, 368];
-const BRASOV = [1741, 312];
-
-// Light streaks on the road. The road's lines all run out of one point at the far
-// left of the picture (the vanishing point), so a streak is defined by its slope `k`
-// from that point and by the stretch of the picture it crosses: its tail travels from
-// x = `from` to x = `to`, and the streak itself is `len` long.
-const VANISH = [-209, 659];
-const ROAD = [
-  { k: 0.07, from: 945, to: 2120, len: 300, time: 2.6, delay: 0, tone: 'hot' },
-  { k: 0.07, from: 945, to: 2120, len: 210, time: 2.6, delay: 1.5, tone: 'amber' },
-  { k: 0.086, from: 945, to: 2120, len: 380, time: 3.3, delay: 0.7, tone: 'red' },
-  { k: 0.1, from: 945, to: 2000, len: 280, time: 2.9, delay: 2.2, tone: 'amber' },
-  { k: 0.17, from: -90, to: 1060, len: 340, time: 2.4, delay: 0.4, tone: 'hot' },
-  { k: 0.17, from: -90, to: 1060, len: 230, time: 2.4, delay: 1.7, tone: 'red' },
-  { k: 0.205, from: -90, to: 880, len: 380, time: 2.1, delay: 1.1, tone: 'amber' },
-  // behind the white van: these run up to its tail (x 320) and fade there
-  { k: 0.024, from: -90, to: 140, len: 180, time: 1.7, delay: 0.2, tone: 'hot', flat: true },
-  { k: -0.03, from: -90, to: 180, len: 140, time: 1.7, delay: 1.1, tone: 'amber', flat: true },
-];
-
-// The curved trail behind the small truck, top right: part of a circle.
-const ARC = { cx: 1426, cy: -871, r: 1083, start: 52.5, end: 74.5 };
-const ARCS = [
-  { dr: 0, len: 190, time: 2.3, delay: 0, tone: 'hot' },
-  { dr: -13, len: 140, time: 2.3, delay: 0.9, tone: 'amber' },
-  { dr: 12, len: 230, time: 2.8, delay: 1.6, tone: 'red' },
-];
-
-function roadStreak(s) {
-  const y = (x) => VANISH[1] + s.k * (x - VANISH[0]);
-  const run = Math.hypot(s.to - s.from, y(s.to) - y(s.from));
-  const angle = (Math.atan(s.k) * 180) / Math.PI;
-  const style = [
-    `left:${pct(s.from, W)}`,
-    `top:${pct(y(s.from), H)}`,
-    `width:${pct(s.len, W)}`,
-    `--a:${angle.toFixed(2)}deg`,
-    `--d:${((run / s.len) * 100).toFixed(0)}%`,
-    `--t:${s.time}s`,
-    `--dl:${-s.delay}s`,
-  ].join(';');
-  return `<i class="streak streak-${s.tone}${s.flat ? ' streak-flat' : ''}" style="${style}"></i>`;
+/** Patterns and gradients used by the drawings. Placed once, at the top of the page. */
+export function svgDefs() {
+  return `<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="r77-haz" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f7b516"/><rect width="5" height="10" fill="#15171b"/></pattern>
+    <linearGradient id="r77-beam" x1="0" x2="1"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="r77-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d8299"/><stop offset=".55" stop-color="#2b3747"/><stop offset="1" stop-color="#18202b"/></linearGradient>
+    <radialGradient id="r77-tail"><stop offset="0" stop-color="#ff3b2f" stop-opacity=".7"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>
+    <filter id="r77-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+</svg>`;
 }
 
-function arcStreak(s) {
-  const r = ARC.r + s.dr;
-  const style = [
-    `left:${pct(ARC.cx, W)}`,
-    `top:${pct(ARC.cy - s.len, H)}`,
-    `width:${pct(r, W)}`,
-    `height:${pct(s.len, H)}`,
-    `--a0:${ARC.start}deg`,
-    `--a1:${ARC.end}deg`,
-    `--t:${s.time}s`,
-    `--dl:${-s.delay}s`,
-  ].join(';');
-  return `<i class="arc arc-${s.tone}" style="${style}"></i>`;
+// ---------------------------------------------------------------- map
+
+// Smooth curve through points (Catmull-Rom, as cubic Bézier pieces). Two points get a
+// gentle arc instead of a straight line.
+function curve(points, bend = 0.12) {
+  if (points.length === 2) {
+    const [a, b] = points;
+    const q = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * bend, (a[1] + b[1]) / 2 - (b[0] - a[0]) * bend];
+    return [[a, q, q, b]];
+  }
+  const segs = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] || points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] || p2;
+    segs.push([
+      p1,
+      [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
+      [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6],
+      p2,
+    ]);
+  }
+  return segs;
+}
+const pathOf = (segs) => `M${pt(segs[0][0])}${segs.map(([, a, b, p]) => `C${pt(a)} ${pt(b)} ${pt(p)}`).join('')}`;
+
+function cubicLength([a, b, c, d]) {
+  let len = 0;
+  let prev = a;
+  for (let i = 1; i <= 32; i++) {
+    const t = i / 32;
+    const u = 1 - t;
+    const p = [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]);
+    len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    prev = p;
+  }
+  return len;
 }
 
-const ping = ([x, y], i, cls = '') =>
-  `<i class="ping${cls}" style="left:${pct(x, W)};top:${pct(y, H)};--dl:${(-((i * 0.47) % 3)).toFixed(2)}s"></i>`;
+// A map pin, point at 0,0 (same shape as the pins of the old picture).
+const pin = (fill, dark) =>
+  `<path d="M0 0C-2.5-7-10-11.5-10-19a10 10 0 1 1 20 0C10-11.5 2.5-7 0 0z" fill="${fill}" stroke="#0b0d10" stroke-width="1.5"/><circle cy="-19" r="4.2" fill="${dark}"/>`;
 
-// A pin in the style of the ones painted into the picture, with its point at 0,0.
-const PIN_SHAPE =
-  '<path d="M0 0C-2.500-7-10-11.500-10-19a10 10 0 1 1 20 0C10-11.500 2.500-7 0 0z" fill="#e9722a"/><circle cy="-19" r="4.200" fill="#a94d1c"/><circle r="2.300" fill="#fff"/>';
-
-const tag = (x, y, text) => {
-  const w = Math.round(text.length * 10.2 + 18);
-  return `<g transform="translate(${x} ${y})"><rect width="${w}" height="24" rx="4" fill="#f7b516"/><text x="${w / 2}" y="18" text-anchor="middle" class="fx-tag">${text}</text></g>`;
+// Where each depot's tag goes: its top-left corner relative to the depot, and whether it
+// sits above the pin (the leader runs from the pin's head to the tag's bottom-left corner)
+// or below it (from the pin's side to the tag's top-left corner).
+const DEPOT_TAGS = {
+  luton: { dx: 34, dy: -110, above: true },
+  burgos: { dx: 24, dy: 14, above: false },
+  brasov: { dx: 26, dy: -66, above: true },
 };
 
-/** The animated layer that sits on top of the hero picture. Purely decorative. */
-export function heroFx(t) {
-  const depot = t.coverage.depotTag.toUpperCase();
-  return `<div class="hero-fx" aria-hidden="true">
-        <div class="streaks">
-          ${ROAD.map(roadStreak).join('\n          ')}
-          ${ARCS.map(arcStreak).join('\n          ')}
+function depotTag(id, word, name) {
+  const [x, y] = posOf(id);
+  const o = DEPOT_TAGS[id];
+  const w1 = Math.round(word.length * 9.6 + 18);
+  const w2 = Math.round(name.length * 12.4 + 20);
+  const tx = x + o.dx;
+  const ty = y + o.dy;
+  const from = o.above ? [x, y - 26] : [x + 9, y - 8];
+  const to = o.above ? [tx + 10, ty + 32] : [tx + 10, ty];
+  return `<path class="dtag-line" d="M${pt(from)}L${pt(to)}"/>
+          <g class="dtag" transform="translate(${r1(tx)} ${r1(ty)})"><rect width="${w1 + w2}" height="32" rx="5" class="dtag-bg"/><rect width="${w1}" height="32" rx="5" class="dtag-k-bg"/><rect x="${w1 - 6}" width="6" height="32" class="dtag-k-bg"/><text x="${w1 / 2}" y="21.5" class="dtag-k">${esc(word)}</text><text x="${w1 + w2 / 2}" y="23" class="dtag-n">${esc(name)}</text></g>`;
+}
+
+function mapOverlay(t) {
+  const m = t.map;
+  const names = t.cityNames;
+
+  const countries = Object.entries(COUNTRY_LABELS)
+    .map(([cc, [lon, lat, rot]]) => {
+      const [x, y] = project([lon, lat]);
+      return `<text class="m-country" x="${r1(x)}" y="${r1(y)}"${rot ? ` transform="rotate(${rot} ${r1(x)} ${r1(y)})"` : ''}>${esc(m.countries[cc])}</text>`;
+    })
+    .join('');
+  const seas = Object.entries(SEA_LABELS)
+    .map(([k, [lon, lat, rot]]) => {
+      const [x, y] = project([lon, lat]);
+      return `<text class="m-sea" x="${r1(x)}" y="${r1(y)}"${rot ? ` transform="rotate(${rot} ${r1(x)} ${r1(y)})"` : ''}>${esc(m.seas[k])}</text>`;
+    })
+    .join('');
+
+  // the network: a faint line, and dashes flowing along it
+  const net = ROUTES.map((r, i) => `<path id="net-${i}" d="${pathOf(curve(r.via.map(posOf)))}"/>`).join('');
+  const netUse = (cls) =>
+    ROUTES.map((r, i) => `<use href="#net-${i}" class="${cls}${r.sea ? ' is-sea' : ''}"/>`).join('');
+
+  // the main route, and how far along it each stop is (0..1), for main.js
+  const segs = curve(MAIN_ROUTE.map(posOf));
+  const lens = segs.map(cubicLength);
+  const total = lens.reduce((a, b) => a + b, 0);
+  const along = {};
+  MAIN_ROUTE.reduce((acc, id, i) => {
+    along[id] = acc / total;
+    return acc + (lens[i] || 0);
+  }, 0);
+  const mainD = pathOf(segs);
+  const onMain = (id) => (id in along ? ` data-at="${along[id].toFixed(3)}"` : '');
+
+  const cities = Object.entries(CITIES).filter(([id]) => !DEPOTS.includes(id));
+  const dots = cities
+    .map(([id, c]) => {
+      const [x, y] = posOf(id);
+      return `<circle class="dot${c.minor ? ' is-minor' : ''}${id in along ? ' stop' : ''}" cx="${r1(x)}" cy="${r1(y)}" r="5"${onMain(id)}/>`;
+    })
+    .join('');
+  const labels = cities
+    .map(([id, c]) => {
+      const [x, y] = posOf(id);
+      const [dx, dy, a] = c.lab;
+      const anchor = { s: 'start', e: 'end', m: 'middle' }[a];
+      return `<text class="m-city${c.minor ? ' is-minor' : ''}" x="${r1(x + dx)}" y="${r1(y + dy)}" text-anchor="${anchor}">${esc(names[id])}</text>`;
+    })
+    .join('');
+
+  // waypoints of the main route that are not cities: small dots; Bordeaux also gets a name
+  const ways = MAIN_ROUTE.filter((id) => !CITIES[id])
+    .map((id) => {
+      const [x, y] = posOf(id);
+      return `<circle class="dot way stop" cx="${r1(x)}" cy="${r1(y)}" r="3.6"${onMain(id)}/>`;
+    })
+    .join('');
+  const [bx, by] = posOf('bordeaux');
+  const [cx, cy] = posOf('calais');
+
+  const depots = DEPOTS.map((id) => {
+    const [x, y] = posOf(id);
+    return `<g class="depot${id in along ? ' stop' : ''}" transform="translate(${r1(x)} ${r1(y)})"${onMain(id)}><circle class="pulse" r="22"/><g transform="scale(1.25)">${pin('#f7b516', '#7a5600')}</g></g>`;
+  }).join('');
+  const tags = DEPOTS.map((id) => depotTag(id, t.coverage.depotTag.toUpperCase(), names[id].toUpperCase())).join('');
+
+  // the label of the main route, in the Atlantic west of France
+  const [lx, ly] = project([-12.6, 47.6]);
+  const pillW = Math.max(t.hero.routeLabel.length * 15 + 40, t.hero.routeTag.length * 9 + 40);
+  // leader from the label to the route, halfway between Paris and Bordeaux
+  const [ax, ay] = [0, 1].map((k) => (posOf('paris')[k] + posOf('bordeaux')[k]) / 2);
+  const [start] = segs[0];
+
+  return `<defs><path id="mr" d="${mainD}"/>${net}</defs>
+          <g class="m-labels">${seas}${countries}</g>
+          <g class="net">${netUse('net-line')}${netUse('net-flow')}</g>
+          <g class="main-route">
+            <use href="#mr" class="mr-casing"/>
+            <use href="#mr" class="mr-glow"/>
+            <use href="#mr" class="mr-line"/>
+            <use href="#mr" class="mr-flow"/>
+            <path class="mr-progress" d="${mainD}" pathLength="1"/>
+          </g>
+          <g class="pins">${dots}${ways}${labels}
+            <text class="m-way" x="${r1(bx + 10)}" y="${r1(by + 5)}">${esc(names.bordeaux)}</text>
+            <text class="m-cross" x="${r1(cx - 12)}" y="${r1(cy + 22)}" text-anchor="end">${esc(t.hero.crossing)}</text>
+            ${depots}${tags}
+          </g>
+          <g class="mr-pill" transform="translate(${r1(lx)} ${r1(ly)})">
+            <path class="mr-pill-line" d="M${r1(pillW)} 34L${r1(ax - lx - 8)} ${r1(ay - ly)}"/>
+            <rect width="${pillW}" height="68" rx="8"/>
+            <text x="20" y="26" class="mr-pill-tag">${esc(t.hero.routeTag.toUpperCase())}</text>
+            <text x="20" y="54" class="mr-pill-name">${esc(t.hero.routeLabel.toUpperCase())}</text>
+          </g>
+          <g class="runner" transform="translate(${pt(start)})">
+            <circle class="runner-halo" r="24"/>
+            <circle r="14" fill="#f7b516" stroke="#0b0d10" stroke-width="3"/>
+            <path d="M-9-5h10v9H-9zM1-2h4.5L8 1v3H1z" fill="#15171b"/><circle cx="-5" cy="5.5" r="2.4" fill="#15171b"/><circle cx="4.5" cy="5.5" r="2.4" fill="#15171b"/>
+          </g>`;
+}
+
+// Light streaks along the road: [lane position from the top of the road in %, length in % of
+// the road width, seconds per pass, delay, colour].
+const ROAD_STREAKS = [
+  [16, 22, 2.6, 0, 'amber'],
+  [16, 14, 2.6, 1.3, 'hot'],
+  [47, 30, 2.1, 0.4, 'hot'],
+  [47, 18, 2.1, 1.5, 'red'],
+  [82, 26, 1.8, 0.9, 'amber'],
+  [82, 16, 1.8, 0.1, 'hot'],
+];
+
+function road(t) {
+  const streaks = ROAD_STREAKS.map(
+    ([top, len, time, delay, tone]) =>
+      `<i class="streak streak-${tone}" style="top:${top}%;width:${len}%;--a:0deg;--d:${Math.round(10000 / len)}%;--t:${time}s;--dl:${-delay}s"></i>`
+  ).join('');
+  return `<div class="road" aria-hidden="true">
+          <i class="lane lane-top"></i><i class="lane lane-mid"></i><i class="lane lane-bottom"></i>
+          <div class="road-streaks">${streaks}</div>
+          <div class="truck-slot slot-25"><div class="truck-move">${truck('25')}</div></div>
+          <div class="truck-slot slot-35"><div class="truck-move">${truck('35', { tags: t.lift })}</div></div>
+        </div>`;
+}
+
+/** The top of the home page: the map with the network, and the road with the trucks. */
+export function heroScene(t, base, version) {
+  return `<div class="scene" role="img" aria-label="${esc(t.hero.mapAlt)}">
+        <div class="map-wrap">
+          <svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <image href="${base}assets/img/europe-map.svg?v=${version}" width="${W}" height="${H}"/>
+            ${mapOverlay(t)}
+          </svg>
         </div>
-        ${PINS.map((p, i) => ping(p, i)).join('')}
-        ${ping(BURGOS, 2, ' ping-depot')}${ping(BRASOV, 5, ' ping-depot')}
-        <svg class="fx-labels" viewBox="0 0 ${W} ${H}" focusable="false">
-          ${tag(516, 313, depot)}
-          <g transform="translate(${BRASOV[0]} ${BRASOV[1]})">${PIN_SHAPE}</g>
-          <text x="${BRASOV[0] + 24}" y="${BRASOV[1] - 4}" class="fx-city">BRAȘOV</text>
-          ${tag(BRASOV[0] + 24, BRASOV[1] - 60, depot)}
-        </svg>
+        ${road(t)}
       </div>`;
 }
 
-// ---------------------------------------------------------------------------------
+// ---------------------------------------------------------------- trucks
+
+// The trucks are seen from the side and slightly from behind: the far side of each box is
+// shifted by D, so the roof and the back (with the folded tail lift) show.
+const D = [-56, -24];
+const GROUND = 292;
+const AXLE = 260;
+const quad = (pts) => `<polygon points="${pts.map(pt).join(' ')}"`;
+
+const PALETTE = {
+  orange: { side: '#f26a1b', roof: '#ff9550', rear: '#b9490b', rail: '#c9520e', cab: '#2c313a', cabRoof: '#4a515c' },
+  silver: { side: '#dde1e6', roof: '#f3f5f7', rear: '#9aa2ab', rail: '#b9c0c8', cab: '#cfd4da', cabRoof: '#eceff2' },
+};
+
+function wheel(x, twin) {
+  const lugs = [0, 72, 144, 216, 288]
+    .map((a) => {
+      const r = (a * Math.PI) / 180;
+      return `<circle cx="${r1(x + 10.5 * Math.cos(r))}" cy="${r1(AXLE + 10.5 * Math.sin(r))}" r="2.3" fill="#2b3038"/><circle cx="${r1(x + 15 * Math.cos(r + 0.63))}" cy="${r1(AXLE + 15 * Math.sin(r + 0.63))}" r="2.6" fill="#59626d"/>`;
+    })
+    .join('');
+  return `${twin ? `<circle cx="${x - 8}" cy="${AXLE - 3}" r="31" fill="#0a0b0d"/>` : ''}<g class="wheel"><circle cx="${x}" cy="${AXLE}" r="32" fill="#131518"/><circle cx="${x}" cy="${AXLE}" r="29.5" fill="none" stroke="#2a2e35" stroke-width="2"/><circle cx="${x}" cy="${AXLE}" r="19" fill="#a7b0ba"/><circle cx="${x}" cy="${AXLE}" r="17" fill="#848e99"/><circle cx="${x}" cy="${AXLE}" r="6.5" fill="#2b3038"/>${lugs}</g>`;
+}
+
+// Class 3 (flammable) placard, centre at x,y, half-diagonal s.
+function placard(x, y, s) {
+  const k = s / 30;
+  return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${r1(k * 100) / 100})">
+    <path d="M0-30 30 0 0 30-30 0z" fill="#e1251b" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M0-26.5 26.5 0 0 26.5-26.5 0z" fill="none" stroke="#15171b" stroke-width="1.2"/>
+    <path d="M0-19c1.6 6 7.4 7.8 7.4 14.3a7.4 7.4 0 0 1-14.8 0c0-2.9 1.3-4.9 3-6.7.7 2.3 2 3 2.8 2.6C-2.5-12.3-1.8-15.8 0-19z" fill="#15171b"/>
+    <text y="22" text-anchor="middle" class="tr-num">3</text>
+  </g>`;
+}
+
+/**
+ * A Road77 truck. kind '35' = 3.5 t box truck (orange box, twin rear wheels),
+ * kind '25' = 2.5 t box van (silver). Both carry a folded tail lift and ADR marks.
+ * `tags` ({ lift, adr }) adds the two yellow call-outs; `deploy` also draws the lift
+ * lowered, shown instead of the folded one when the card around it is hovered.
+ */
+export function truck(kind, { tags = null, deploy = false } = {}) {
+  const big = kind === '35';
+  const P = big ? PALETTE.orange : PALETTE.silver;
+  const b0 = 100;
+  const b1 = big ? 452 : 372;
+  const top = big ? 46 : 78;
+  const bot = 214;
+  const c0 = b1 + 6;
+  const fw = c0 + 84;
+  const rw = big ? 198 : 176;
+  const pTop = big ? 104 : 118;
+  const pBot = bot + 12;
+  const [dx, dy] = D;
+  const add = ([x, y], [u, v]) => [x + u, y + v];
+  const far = (p) => add(p, D);
+  const mid = [D[0] / 2, D[1] / 2];
+  const dX = b1 - (big ? 58 : 48);
+  const dY = (top + bot) / 2 - 2;
+
+  const brand = big
+    ? `<text x="${(b0 + dX - 34) / 2 + 2}" y="${dY + 12}" text-anchor="middle" class="tr-brand">road77.eu</text>
+       <text x="${(b0 + dX - 34) / 2 + 2}" y="${dY + 34}" text-anchor="middle" class="tr-sub">TRANSPORT EXPRESS INTERNAȚIONAL</text>`
+    : `<path d="M${b0} ${bot - 30}C${b0 + 90} ${bot - 34} ${b0 + 170} ${bot - 66} ${b1} ${bot - 96}V${bot - 62}C${b0 + 190} ${bot - 30} ${b0 + 110} ${bot - 14} ${b0} ${bot - 12}Z" fill="#f26a1b"/>
+       <text x="${(b0 + dX - 30) / 2}" y="${top + 52}" text-anchor="middle" class="tr-brand tr-brand-s">road77.eu</text>`;
+
+  // folded tail lift: the platform stands upright behind the doors
+  const liftUp = `<g class="lift-up">
+      ${quad([[b0 - 10, pTop], [b0 - 10, pBot], far([b0 - 10, pBot]), far([b0 - 10, pTop])])} fill="#c3cad2"/>
+      ${[0.3, 0.55, 0.8].map((f) => { const y = pTop + (pBot - pTop) * f; return `<path d="M${pt([b0 - 10, y])}L${pt(far([b0 - 10, y]))}" stroke="#97a0aa" stroke-width="2"/>`; }).join('')}
+      ${quad([[b0 - 10, pTop], [b0 - 10, pTop + 11], far([b0 - 10, pTop + 11]), far([b0 - 10, pTop])])} fill="url(#r77-haz)"/>
+      <rect x="${b0 - 10}" y="${pTop}" width="10" height="${pBot - pTop}" fill="url(#r77-haz)"/>
+      <rect x="${b0 - 10}" y="${pTop}" width="10" height="${pBot - pTop}" fill="none" stroke="#15171b" stroke-width="1.2"/>
+      <rect x="${b0 - 14}" y="${pTop - 16}" width="7" height="15" rx="1.5" fill="#e1251b"/><rect x="${b0 - 14}" y="${pTop - 11}" width="7" height="4" fill="#fff"/>
+      <rect x="${b0 - 14 + dx}" y="${pTop - 16 + dy}" width="7" height="15" rx="1.5" fill="#e1251b"/><rect x="${b0 - 14 + dx}" y="${pTop - 11 + dy}" width="7" height="4" fill="#fff"/>
+    </g>`;
+  // the same lift lowered to the ground, for the fleet cards
+  const liftDown = deploy
+    ? `<g class="lift-down">
+      ${quad([[b0 - 10, GROUND - 14], [b0 - 140, GROUND - 14], far([b0 - 140, GROUND - 14]), far([b0 - 10, GROUND - 14])])} fill="#c3cad2"/>
+      ${quad([[b0 - 10, GROUND - 14], [b0 - 140, GROUND - 14], [b0 - 140, GROUND - 4], [b0 - 10, GROUND - 4]])} fill="url(#r77-haz)" stroke="#15171b" stroke-width="1.2"/>
+      <path d="M${b0 - 4} ${bot + 6}L${b0 - 14} ${GROUND - 14}M${b0 + 40} ${bot + 10}L${b0 - 12} ${GROUND - 18}" stroke="#3a4049" stroke-width="7" stroke-linecap="round"/>
+      <path d="M${b0 + 40} ${bot + 10}L${b0 + 4} ${GROUND - 30}" stroke="#d5dbe1" stroke-width="3" stroke-linecap="round"/>
+    </g>`
+    : '';
+
+  const tagW = (s) => Math.round(s.length * 13.4 + 30);
+  const callouts = tags
+    ? `<g class="tr-tags">
+      <path d="M${dX} ${dY - (big ? 30 : 26)}V-8M${b0 - 38} ${pTop - 18}V-8" stroke="#f7b516" stroke-width="3"/>
+      <circle cx="${dX}" cy="${dY - 30}" r="4.5" fill="#f7b516"/><circle cx="${b0 - 38}" cy="${pTop - 18}" r="4.5" fill="#f7b516"/>
+      <rect x="${dX - tagW(tags.adr) / 2}" y="-48" width="${tagW(tags.adr)}" height="40" rx="6" fill="#f7b516"/>
+      <text x="${dX}" y="-20" text-anchor="middle" class="tr-tag">${esc(tags.adr)}</text>
+      <rect x="${b0 - 78}" y="-48" width="${tagW(tags.lift)}" height="40" rx="6" fill="#f7b516"/>
+      <text x="${b0 - 78 + tagW(tags.lift) / 2}" y="-20" text-anchor="middle" class="tr-tag">${esc(tags.lift)}</text>
+    </g>`
+    : '';
+
+  const cab = `
+      ${quad([[c0 + 8, 80], [c0 + 92, 80], far([c0 + 92, 80]), far([c0 + 8, 80])])} fill="${P.cabRoof}"/>
+      ${quad([[c0 + 92, 80], [c0 + 126, 122], far([c0 + 126, 122]), far([c0 + 92, 80])])} fill="#1a222c"/>
+      <path d="M${c0} ${bot + 22}V92q0-12 12-12h78c14 0 22 12 30 26l20 36q5 9 14 12l6 4v62q0 10-10 10H${fw + 40}a40 40 0 0 0-80 0z" fill="${P.cab}"/>
+      <path d="M${c0 + 14} 94h74q10 0 16 12l18 34H${c0 + 14}z" fill="url(#r77-glass)"/>
+      <path d="M${c0 + 22} 96l26 0-30 40h-4z" fill="#fff" opacity=".08"/>
+      <path d="M${c0 + 10} 92v134M${c0 + 128} 148v76" stroke="#000" stroke-opacity=".28" stroke-width="2"/>
+      <rect x="${c0 + 96}" y="152" width="20" height="5" rx="2.5" fill="#000" opacity=".35"/>
+      <path d="M${c0 + 122} 116l12 2v8h-12z" fill="#1d2127"/><rect x="${c0 + 132}" y="102" width="10" height="28" rx="3" fill="#1d2127"/>
+      ${logo('truck-logo', `x="${c0 + 34}" y="150" width="42" height="43"`)}
+      <path d="M${c0 + 150} 156l10 6v10h-12z" fill="#fff4d0"/><circle cx="${c0 + 156}" cy="165" r="12" fill="#ffe7a8" opacity=".35" filter="url(#r77-blur)"/>
+      <rect x="${c0 + 150}" y="${bot - 2}" width="18" height="24" rx="3" fill="#1b1e23"/>
+      <rect x="${c0 + 6}" y="${bot + 8}" width="40" height="7" rx="2" fill="#1b1e23"/>
+      <rect x="${c0 + 60}" y="${bot - 10}" width="8" height="4" rx="2" fill="#ff9a1f"/>`;
+
+  const box = `
+      <rect x="${b0 + 6}" y="${bot}" width="${c0 + 24 - b0}" height="12" fill="#1c2026"/>
+      ${quad([[b0, top], [b1, top], far([b1, top]), far([b0, top])])} fill="${P.roof}"/>
+      ${quad([[b0, top], [b0, bot], far([b0, bot]), far([b0, top])])} fill="${P.rear}"/>
+      <path d="M${pt(add([b0, top + 6], mid))}L${pt(add([b0, bot - 4], mid))}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+      <rect x="${b0}" y="${top}" width="${b1 - b0}" height="${bot - top}" fill="${P.side}"/>
+      <rect x="${b0}" y="${top}" width="${b1 - b0}" height="7" fill="${P.rail}"/>
+      <rect x="${b0}" y="${bot - 9}" width="${b1 - b0}" height="9" fill="#a9b1ba"/>
+      <rect x="${b0}" y="${top}" width="6" height="${bot - top}" fill="#a9b1ba"/>
+      <rect x="${b1 - 6}" y="${top}" width="6" height="${bot - top}" fill="#a9b1ba"/>
+      ${brand}
+      ${placard(dX, dY, big ? 30 : 26)}
+      <circle cx="${b0 + 40}" cy="${bot - 4}" r="3" fill="#ff9a1f"/><circle cx="${(b0 + b1) / 2}" cy="${bot - 4}" r="3" fill="#ff9a1f"/>`;
+
+  // under the back: lift frame and ram, the rear bar with the ADR plate and the tail lights
+  const rear = `
+      <rect x="${b0 - 4}" y="${bot + 4}" width="${big ? 64 : 56}" height="16" rx="2" fill="#2a2f37"/>
+      <path d="M${b0 + (big ? 56 : 48)} ${bot + 9}L${b0 + 4} ${bot + 16}" stroke="#d5dbe1" stroke-width="3.5" stroke-linecap="round"/>
+      ${quad([[b0 - 2, bot + 16], [b0 - 2, bot + 30], far([b0 - 2, bot + 30]), far([b0 - 2, bot + 16])])} fill="#23272e"/>
+      ${quad([[b0 - 14, bot + 14], [b0 - 14, bot + 36], add([b0 - 14, bot + 36], [-30, -13]), add([b0 - 14, bot + 14], [-30, -13])])} fill="#ff8a00" stroke="#15171b" stroke-width="2"/>
+      ${quad([[b0 - 3, bot + 17], [b0 - 3, bot + 27], add([b0 - 3, bot + 27], [-8, -3.4]), add([b0 - 3, bot + 17], [-8, -3.4])])} fill="#ff3b2f"/>
+      ${quad([...[[b0 - 3, bot + 17], [b0 - 3, bot + 27]].map((p) => add(p, [dx + 8, dy + 3.4])), ...[[b0 - 3, bot + 27], [b0 - 3, bot + 17]].map(far)])} fill="#ff3b2f"/>
+      <circle cx="${b0 - 8}" cy="${bot + 22}" r="16" fill="url(#r77-tail)" class="tail-glow"/>`;
+
+  const guard = big
+    ? `<rect x="${rw + 46}" y="${bot + 14}" width="${fw - rw - 92}" height="5" rx="2" fill="#8d96a1"/><rect x="${rw + 46}" y="${bot + 26}" width="${fw - rw - 92}" height="5" rx="2" fill="#8d96a1"/>`
+    : `<rect x="${rw + 44}" y="${bot + 12}" width="56" height="18" rx="4" fill="#2a2f37"/>`;
+  const mudguard = `<path d="M${rw - 42} ${bot + 14}a42 42 0 0 1 84 0" fill="none" stroke="#1b1e23" stroke-width="8"/>`;
+
+  const x0 = b0 - (deploy ? 156 : 94) + dx + 40;
+  const width = c0 + 172 - x0;
+  return `<svg class="truck truck-${kind}" viewBox="${x0} -56 ${width} 356" aria-hidden="true" focusable="false">
+      <path class="beam" d="M${c0 + 156} 158L${c0 + 420} 226V${GROUND}H${c0 + 150}z" fill="url(#r77-beam)"/>
+      <ellipse cx="${(b0 + c0 + 150) / 2}" cy="${GROUND - 1}" rx="${(c0 + 190 - b0) / 2}" ry="9" fill="#000" opacity=".55"/>
+      <g class="truck-body">${cab}${box}${rear}${guard}${mudguard}${liftUp}</g>
+      ${liftDown}
+      ${wheel(rw, big)}${wheel(fw, false)}
+      ${callouts}
+    </svg>`;
+}
+
+/** An ADR orange plate and a class 3 placard, for the ADR card. */
+export function adrSign() {
+  return `<svg class="adr-sign" viewBox="0 0 250 120" aria-hidden="true" focusable="false">
+        <rect x="6" y="18" width="120" height="90" rx="6" fill="#ff8a00" stroke="#15171b" stroke-width="7"/>
+        ${placard(190, 62, 52)}
+      </svg>`;
+}
+
+// ---------------------------------------------------------------- tail lift drawing
 
 const drum = (x) => `<g transform="translate(${x} 0)">
             <rect x="0" y="-68" width="42" height="60" rx="4" fill="#2f6fae"/>

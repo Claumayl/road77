@@ -1,12 +1,15 @@
+// English text. Lines marked TO CONFIRM state facts that were filled in when the site
+// was redesigned and still need to be checked by Road77 (the same lines are marked in
+// ro.mjs and es.mjs).
 export default {
   code: 'en',
   locale: 'en_GB',
   langName: 'English',
 
   meta: {
-    title: 'Road77 · Express international freight with tail lift and ADR',
+    title: 'Road77 · Express freight UK ⇄ Spain and across Europe, with tail lift and ADR',
     description:
-      'Road77: express international freight transport for businesses, with 2.5 t and 3.5 t vehicles fitted with a tail lift. ADR transport, depots in Burgos, Brașov and the UK, runs in 15 European countries.',
+      'Road77: express international freight for businesses, with 2.5 t and 3.5 t vehicles fitted with a tail lift. ADR transport, a direct UK ⇄ Spain route, depots in Luton, Burgos and Brașov, runs in 15 European countries.',
   },
 
   brandLine: ['Transport Express', 'International'],
@@ -15,8 +18,8 @@ export default {
   language: 'Language',
 
   nav: {
-    home: 'Home',
     capabilities: 'Lift · ADR',
+    route: 'UK ⇄ ES',
     services: 'Services',
     coverage: 'Depots',
     about: 'About us',
@@ -25,16 +28,53 @@ export default {
   },
 
   hero: {
-    eyebrow: 'Express international transport · since 2013',
+    eyebrow: 'Express transport · UK ⇄ Spain and all of Europe',
     title: 'Express freight with <em>tail lift</em> and <em>ADR</em>, across Europe.',
-    lead: '2.5 t and 3.5 t vehicles, fitted with a tail lift and ready for dangerous goods. Depots in Burgos, Brașov and the UK, dedicated runs in 15 European countries.',
+    lead: '2.5 t and 3.5 t vehicles with a hydraulic tail lift, ready for dangerous goods. Our main route links the UK and Spain through our depots in Luton and Burgos, and Brașov covers the east of Europe.',
+    points: [
+      'A tail lift on every vehicle', // TO CONFIRM
+      'ADR-certified drivers',
+      'Door to door, no transshipment',
+      'Direct line to your driver',
+    ],
     primary: 'Get a quote',
     secondary: 'Call us',
-    imageAlt:
-      'A Road77 van and box truck on the motorway, with a map of Europe and the cities served behind them',
+    mapAlt:
+      'Map of Europe with the Road77 network. The main route Luton – Dover – Calais – Paris – Bordeaux – Burgos – Madrid is highlighted, with links to the UK, Scandinavia, Germany, Italy, Romania and Greece. In front, two Road77 trucks with a tail lift and ADR plates.',
+    routeTag: 'Main route',
+    routeLabel: 'UK ⇄ Spain',
+    crossing: 'Dover – Calais',
   },
 
-  // The drawing next to the headline: a tail lift loading ADR drums.
+  // Map labels. Country codes and sea ids match src/network.mjs.
+  map: {
+    countries: {
+      IE: 'Ireland', GB: 'United Kingdom', FR: 'France', ES: 'Spain', PT: 'Portugal', DE: 'Germany',
+      PL: 'Poland', IT: 'Italy', RO: 'Romania', BG: 'Bulgaria', GR: 'Greece', NO: 'Norway',
+      SE: 'Sweden', UA: 'Ukraine', TR: 'Türkiye',
+    },
+    seas: {
+      atlantic: 'Atlantic Ocean', med: 'Mediterranean Sea', baltic: 'Baltic Sea', black: 'Black Sea',
+    },
+  },
+
+  // City names, keyed by the ids in src/network.mjs.
+  cityNames: {
+    aberdeen: 'Aberdeen', glasgow: 'Glasgow', liverpool: 'Liverpool', cardiff: 'Cardiff', luton: 'Luton', dublin: 'Dublin',
+    oslo: 'Oslo', stockholm: 'Stockholm', gothenburg: 'Gothenburg', copenhagen: 'Copenhagen',
+    rotterdam: 'Rotterdam', ghent: 'Ghent', hamburg: 'Hamburg', wuppertal: 'Wuppertal', karlsruhe: 'Karlsruhe', nuremberg: 'Nuremberg',
+    paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille',
+    burgos: 'Burgos', madrid: 'Madrid', porto: 'Porto', lisbon: 'Lisbon',
+    turin: 'Turin', milan: 'Milan', bologna: 'Bologna',
+    brasov: 'Brașov', bucharest: 'Bucharest', sofia: 'Sofia', athens: 'Athens', lefkada: 'Lefkada', zakynthos: 'Zakynthos', crete: 'Crete',
+    bordeaux: 'Bordeaux', // a stop on the main route, not a listed city
+  },
+  regionNames: {
+    ukie: 'United Kingdom and Ireland', nordic: 'Scandinavia', benelux: 'Benelux and Germany', france: 'France',
+    iberia: 'Spain and Portugal', italy: 'Italy', east: 'Romania, Bulgaria and Greece',
+  },
+
+  // The tail lift drawing in the "Lift · ADR" section, and the call-outs on the trucks.
   lift: {
     alt: 'A tail lift raises a pallet of ADR drums from the ground and loads it into a Road77 vehicle',
     lift: 'TAIL LIFT',
@@ -42,11 +82,12 @@ export default {
     caption: 'ADR drums lifted from the ground straight into the vehicle, with no loading dock and no forklift.',
   },
 
+  // `count` values are worked out from src/network.mjs when the site is built.
   stats: [
     { value: '2013', label: 'the year we hit the road' },
     { value: '13', label: 'years of international transport' },
-    { value: '33', label: 'cities with bases and runs' },
-    { value: '15', label: 'European countries covered' },
+    { count: 'cities', label: 'cities with bases and runs' },
+    { count: 'countries', label: 'European countries covered' },
   ],
 
   capabilities: {
@@ -56,8 +97,9 @@ export default {
     items: [
       {
         icon: 'lift',
+        visual: 'lift',
         title: 'Tail lift',
-        text: 'Vehicles with a hydraulic tail lift at the rear. The cargo goes from the ground straight into the vehicle, wherever the loading point is.',
+        text: 'Every vehicle has a hydraulic tail lift at the rear. The cargo goes from the ground straight into the vehicle, wherever the loading point is: a building site, a shop, a farm or a back street.',
         points: [
           'Loading and unloading straight from the ground',
           'No loading dock and no forklift needed on site',
@@ -66,27 +108,70 @@ export default {
       },
       {
         icon: 'adr',
+        visual: 'adr',
         title: 'ADR transport',
-        text: 'We carry packaged dangerous goods at the same speed as any other express run.',
+        text: 'We carry packaged dangerous goods at the same speed as any other express run, with the plates, kit and paperwork that ADR requires.',
         points: [
           'ADR-certified drivers',
           'Vehicles equipped and marked to ADR requirements',
-          'Drums, canisters and palletised cargo',
+          'Drums, canisters, IBCs and palletised cargo',
+        ],
+      },
+    ],
+  },
+
+  route: {
+    kicker: 'Main route',
+    title: 'UK ⇄ Spain, door to door',
+    lead: 'Our busiest run: from our depot near London, in Luton, to our depot in Burgos, by road through France, and on to anywhere in Spain and Portugal. We drive it in both directions.',
+    stops: [
+      { name: 'Luton', note: 'UK depot · collection anywhere in Great Britain' },
+      { name: 'Dover – Calais', note: 'Channel crossing' },
+      { name: 'Paris', note: 'Through France on the motorway' },
+      { name: 'Bordeaux', note: 'Down to the Spanish border' },
+      { name: 'Burgos', note: 'Spanish depot · the hub of the route' },
+      { name: 'Madrid · Lisbon', note: 'Delivery across Spain and Portugal' },
+    ],
+    facts: [
+      { value: '2–3 days', label: 'usual transit time, door to door' }, // TO CONFIRM
+      { value: 'Every week', label: 'departures in both directions' }, // TO CONFIRM
+      { value: 'Customs', label: 'we work with your customs agent on the post-Brexit export and import papers' }, // TO CONFIRM
+    ],
+    cta: 'Get a UK ⇄ Spain quote',
+  },
+
+  fleet: {
+    kicker: 'Fleet',
+    title: 'Two sizes, the same kit',
+    lead: 'We choose the vehicle to suit the cargo: 3.5 t for volume and pallets, 2.5 t for smaller, faster runs. Both have a tail lift and are equipped for ADR.',
+    hint: 'Point at a vehicle to lower its tail lift.',
+    items: [
+      {
+        kind: '35',
+        name: '3.5 t box truck',
+        tag: 'Tail lift · ADR',
+        // TO CONFIRM: all figures
+        specs: [
+          ['Payload', 'up to about 1,000 kg'],
+          ['Cargo box', 'about 4.2 × 2.1 × 2.2 m'],
+          ['Euro pallets', 'up to 8'],
+          ['Tail lift', 'up to 500 kg'],
         ],
       },
       {
-        icon: 'depot',
-        title: 'Depots in Europe',
-        text: 'Burgos, Brașov and the UK, plus bases across the rest of the network. Your cargo has somewhere to be collected and somewhere to leave from.',
-        chips: ['Burgos', 'Brașov', 'United Kingdom'],
-      },
-      {
-        icon: 'van',
-        title: '2.5 t and 3.5 t fleet',
-        text: 'We run 2.5 t and 3.5 t vehicles and choose the right one for the volume and weight of your cargo.',
-        chips: ['2.5 t', '3.5 t'],
+        kind: '25',
+        name: '2.5 t box van',
+        tag: 'Tail lift · ADR',
+        // TO CONFIRM: all figures
+        specs: [
+          ['Payload', 'up to about 700 kg'],
+          ['Cargo box', 'about 3.2 × 1.8 × 1.9 m'],
+          ['Euro pallets', 'up to 4'],
+          ['Tail lift', 'up to 500 kg'],
+        ],
       },
     ],
+    note: 'Typical figures; we confirm the exact capacity with your quote.',
   },
 
   services: {
@@ -134,26 +219,17 @@ export default {
   coverage: {
     kicker: 'Depots and coverage',
     title: 'Depots and bases in Europe',
-    lead: 'The depots in Burgos, Brașov and the UK are the anchor points of the network. From there and from our other bases we cover 33 cities in 15 countries.',
+    lead: 'The depots in Luton, Burgos and Brașov are the anchor points of the network: cargo is collected there, grouped and sent on. From them and from our other bases we cover the cities below.',
     depotTag: 'Depot',
-    // `city` must match the spelling used in `regions` below, so the city gets marked there too.
+    // `id` and `near` are city ids from src/network.mjs.
     depots: [
-      { city: 'Burgos', country: 'Spain', near: ['Madrid', 'Porto', 'Lisbon'] },
-      { city: 'Brașov', country: 'Romania', near: ['Bucharest', 'Sofia', 'Athens'] },
-      { city: 'United Kingdom', country: '', near: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton'] },
+      { id: 'luton', country: 'United Kingdom', near: ['glasgow', 'liverpool', 'cardiff', 'dublin'] },
+      { id: 'burgos', country: 'Spain', near: ['madrid', 'porto', 'lisbon'] },
+      { id: 'brasov', country: 'Romania', near: ['bucharest', 'sofia', 'athens'] },
     ],
     citiesTitle: 'Cities with bases and frequent runs',
     stripLabel: 'Depots and bases',
     other: { title: 'Somewhere else?', text: 'If your city is not on the list, ask us: most of the time we go there too.', cta: 'Ask us' },
-    regions: [
-      { name: 'United Kingdom and Ireland', cities: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton', 'Dublin'] },
-      { name: 'Scandinavia', cities: ['Oslo', 'Stockholm', 'Gothenburg', 'Copenhagen'] },
-      { name: 'Benelux and Germany', cities: ['Rotterdam', 'Ghent', 'Hamburg', 'Wuppertal', 'Karlsruhe', 'Nuremberg'] },
-      { name: 'France', cities: ['Paris', 'Lyon', 'Marseille'] },
-      { name: 'Spain and Portugal', cities: ['Burgos', 'Madrid', 'Porto', 'Lisbon'] },
-      { name: 'Italy', cities: ['Turin', 'Milan', 'Bologna'] },
-      { name: 'Romania, Bulgaria and Greece', cities: ['Brașov', 'Bucharest', 'Sofia', 'Athens', 'Lefkada', 'Zakynthos', 'Crete'] },
-    ],
   },
 
   steps: {
@@ -171,6 +247,40 @@ export default {
       {
         title: 'We collect and deliver',
         text: 'The vehicle comes to you, the cargo goes straight to its destination, and you hear from us as soon as it is handed over.',
+      },
+    ],
+  },
+
+  faq: {
+    kicker: 'Questions',
+    title: 'What customers ask us',
+    items: [
+      {
+        q: 'Which ADR goods do you carry?',
+        // TO CONFIRM: classes excluded
+        a: 'Packaged dangerous goods: drums, canisters, IBCs and pallets, within the limits allowed for light vehicles. Send us the UN number and ADR class with your request and we will confirm straight away. We do not carry explosives (class 1) or radioactive material (class 7).',
+      },
+      {
+        q: 'Do I need a loading dock or a forklift?',
+        a: 'No. Our vehicles have a hydraulic tail lift, so the cargo goes up and down straight from the ground, even at addresses with no loading dock.',
+      },
+      {
+        q: 'How long does a UK – Spain run take?',
+        // TO CONFIRM: transit time
+        a: 'Usually 2–3 days door to door, depending on the collection address, the Dover – Calais crossing and the customs papers. For urgent cargo we leave as soon as we can.',
+      },
+      {
+        q: 'Do you go to cities that are not on the list?',
+        a: 'Most of the time, yes. The list shows the cities where we have bases and frequent runs; send us the exact address and we will tell you how we can cover it.',
+      },
+      {
+        q: 'How is the price worked out?',
+        a: 'From the distance, the weight and volume, how urgent the run is and any special needs such as ADR or a tail lift. You get one clear price, with no hidden extras.',
+      },
+      {
+        q: 'Do you deal with customs paperwork after Brexit?',
+        // TO CONFIRM
+        a: 'Freight between the UK and the EU needs export and import declarations. We work with your customs agent, or put you in touch with one, so the cargo crosses the border without delay.',
       },
     ],
   },
@@ -211,7 +321,7 @@ export default {
   },
 
   footer: {
-    tagline: 'Express international freight transport, with tail lift and ADR. Since 2013.',
+    tagline: 'Express international freight transport, with tail lift and ADR. UK ⇄ Spain and across Europe, since 2013.',
     navTitle: 'Navigation',
     contactTitle: 'Contact',
     langTitle: 'Language',

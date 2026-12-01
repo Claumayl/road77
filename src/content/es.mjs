@@ -1,12 +1,15 @@
+// Spanish text. Lines marked TO CONFIRM state facts that were filled in when the site
+// was redesigned and still need to be checked by Road77 (the same lines are marked in
+// ro.mjs and en.mjs).
 export default {
   code: 'es',
   locale: 'es_ES',
   langName: 'Español',
 
   meta: {
-    title: 'Road77 · Transporte exprés internacional con plataforma elevadora y ADR',
+    title: 'Road77 · Transporte exprés Reino Unido ⇄ España y por toda Europa, con plataforma elevadora y ADR',
     description:
-      'Road77: transporte exprés internacional de mercancías para empresas, con vehículos de 2,5 t y 3,5 t equipados con plataforma elevadora. Transporte ADR, almacenes en Burgos, Brașov y Reino Unido, rutas en 15 países europeos.',
+      'Road77: transporte exprés internacional de mercancías para empresas, con vehículos de 2,5 t y 3,5 t equipados con plataforma elevadora. Transporte ADR, ruta directa Reino Unido ⇄ España, almacenes en Luton, Burgos y Brașov, rutas en 15 países europeos.',
   },
 
   brandLine: ['Transport Express', 'Internacional'],
@@ -15,8 +18,8 @@ export default {
   language: 'Idioma',
 
   nav: {
-    home: 'Inicio',
     capabilities: 'Plataforma · ADR',
+    route: 'UK ⇄ ES',
     services: 'Servicios',
     coverage: 'Almacenes',
     about: 'Nosotros',
@@ -25,16 +28,53 @@ export default {
   },
 
   hero: {
-    eyebrow: 'Transporte exprés internacional · desde 2013',
+    eyebrow: 'Transporte exprés · UK ⇄ España y toda Europa',
     title: 'Transporte exprés con <em>plataforma elevadora</em> y <em>ADR</em> por toda Europa.',
-    lead: 'Vehículos de 2,5 t y 3,5 t, equipados con plataforma elevadora y preparados para mercancías peligrosas. Almacenes en Burgos, Brașov y Reino Unido, rutas dedicadas en 15 países europeos.',
+    lead: 'Vehículos de 2,5 t y 3,5 t con plataforma elevadora hidráulica, preparados para mercancías peligrosas. Nuestra ruta principal une el Reino Unido y España a través de nuestros almacenes de Luton y Burgos, y Brașov cubre el este de Europa.',
+    points: [
+      'Plataforma elevadora en cada vehículo', // TO CONFIRM
+      'Conductores con carné ADR',
+      'Puerta a puerta, sin transbordos',
+      'Contacto directo con el conductor',
+    ],
     primary: 'Pedir presupuesto',
     secondary: 'Llámanos',
-    imageAlt:
-      'Una furgoneta y un camión ligero de Road77 en la autopista, con el mapa de Europa y las ciudades atendidas al fondo',
+    mapAlt:
+      'Mapa de Europa con la red de Road77. Destaca la ruta principal Luton – Dover – Calais – París – Burdeos – Burgos – Madrid, junto con las conexiones con el Reino Unido, Escandinavia, Alemania, Italia, Rumanía y Grecia. Delante, dos vehículos de Road77 con plataforma elevadora y placas ADR.',
+    routeTag: 'Ruta principal',
+    routeLabel: 'UK ⇄ España',
+    crossing: 'Dover – Calais',
   },
 
-  // The drawing next to the headline: a tail lift loading ADR drums.
+  // Map labels. Country codes and sea ids match src/network.mjs.
+  map: {
+    countries: {
+      IE: 'Irlanda', GB: 'Reino Unido', FR: 'Francia', ES: 'España', PT: 'Portugal', DE: 'Alemania',
+      PL: 'Polonia', IT: 'Italia', RO: 'Rumanía', BG: 'Bulgaria', GR: 'Grecia', NO: 'Noruega',
+      SE: 'Suecia', UA: 'Ucrania', TR: 'Turquía',
+    },
+    seas: {
+      atlantic: 'Océano Atlántico', med: 'Mar Mediterráneo', baltic: 'Mar Báltico', black: 'Mar Negro',
+    },
+  },
+
+  // City names, keyed by the ids in src/network.mjs.
+  cityNames: {
+    aberdeen: 'Aberdeen', glasgow: 'Glasgow', liverpool: 'Liverpool', cardiff: 'Cardiff', luton: 'Luton', dublin: 'Dublín',
+    oslo: 'Oslo', stockholm: 'Estocolmo', gothenburg: 'Gotemburgo', copenhagen: 'Copenhague',
+    rotterdam: 'Róterdam', ghent: 'Gante', hamburg: 'Hamburgo', wuppertal: 'Wuppertal', karlsruhe: 'Karlsruhe', nuremberg: 'Núremberg',
+    paris: 'París', lyon: 'Lyon', marseille: 'Marsella',
+    burgos: 'Burgos', madrid: 'Madrid', porto: 'Oporto', lisbon: 'Lisboa',
+    turin: 'Turín', milan: 'Milán', bologna: 'Bolonia',
+    brasov: 'Brașov', bucharest: 'Bucarest', sofia: 'Sofía', athens: 'Atenas', lefkada: 'Léucade', zakynthos: 'Zante', crete: 'Creta',
+    bordeaux: 'Burdeos', // a stop on the main route, not a listed city
+  },
+  regionNames: {
+    ukie: 'Reino Unido e Irlanda', nordic: 'Escandinavia', benelux: 'Benelux y Alemania', france: 'Francia',
+    iberia: 'España y Portugal', italy: 'Italia', east: 'Rumanía, Bulgaria y Grecia',
+  },
+
+  // The tail lift drawing in the "Plataforma · ADR" section, and the call-outs on the trucks.
   lift: {
     alt: 'Una plataforma elevadora sube desde el suelo un palé con bidones ADR y lo carga en un vehículo de Road77',
     lift: 'PLATAFORMA ELEVADORA',
@@ -42,11 +82,12 @@ export default {
     caption: 'Bidones ADR elevados desde el suelo directamente al vehículo, sin muelle de carga y sin carretilla.',
   },
 
+  // `count` values are worked out from src/network.mjs when the site is built.
   stats: [
     { value: '2013', label: 'el año en que salimos a la carretera' },
     { value: '13', label: 'años de transporte internacional' },
-    { value: '33', label: 'ciudades con bases y rutas' },
-    { value: '15', label: 'países europeos cubiertos' },
+    { count: 'cities', label: 'ciudades con bases y rutas' },
+    { count: 'countries', label: 'países europeos cubiertos' },
   ],
 
   capabilities: {
@@ -56,8 +97,9 @@ export default {
     items: [
       {
         icon: 'lift',
+        visual: 'lift',
         title: 'Plataforma elevadora',
-        text: 'Vehículos con plataforma elevadora hidráulica trasera. La mercancía sube desde el suelo directamente al vehículo, esté donde esté el punto de carga.',
+        text: 'Todos los vehículos llevan plataforma elevadora hidráulica trasera. La mercancía sube desde el suelo directamente al vehículo, esté donde esté el punto de carga: una obra, una tienda, una granja o una calle estrecha.',
         points: [
           'Carga y descarga directamente desde el suelo',
           'Sin muelle de carga ni carretilla en destino',
@@ -66,27 +108,70 @@ export default {
       },
       {
         icon: 'adr',
+        visual: 'adr',
         title: 'Transporte ADR',
-        text: 'Transportamos mercancías peligrosas embaladas, con la misma rapidez que cualquier otro viaje exprés.',
+        text: 'Transportamos mercancías peligrosas embaladas con la misma rapidez que cualquier otro viaje exprés, con las placas, el equipamiento y la documentación que exige el ADR.',
         points: [
           'Conductores con carné ADR',
           'Vehículos equipados y señalizados según ADR',
-          'Bidones, garrafas y mercancía paletizada',
+          'Bidones, garrafas, GRG y mercancía paletizada',
+        ],
+      },
+    ],
+  },
+
+  route: {
+    kicker: 'Ruta principal',
+    title: 'Reino Unido ⇄ España, puerta a puerta',
+    lead: 'Nuestra ruta con más movimiento: desde nuestro almacén cerca de Londres, en Luton, hasta nuestro almacén de Burgos, por carretera a través de Francia, y después a cualquier punto de España y Portugal. La hacemos en los dos sentidos.',
+    stops: [
+      { name: 'Luton', note: 'Almacén en el Reino Unido · recogida en toda Gran Bretaña' },
+      { name: 'Dover – Calais', note: 'Cruce del Canal de la Mancha' },
+      { name: 'París', note: 'Por Francia, por autopista' },
+      { name: 'Burdeos', note: 'Hacia la frontera española' },
+      { name: 'Burgos', note: 'Almacén en España · el centro de la ruta' },
+      { name: 'Madrid · Lisboa', note: 'Entrega en España y Portugal' },
+    ],
+    facts: [
+      { value: '2–3 días', label: 'tránsito habitual, puerta a puerta' }, // TO CONFIRM
+      { value: 'Cada semana', label: 'salidas en los dos sentidos' }, // TO CONFIRM
+      { value: 'Aduanas', label: 'trabajamos con tu agente de aduanas en los trámites de exportación e importación tras el Brexit' }, // TO CONFIRM
+    ],
+    cta: 'Presupuesto Reino Unido ⇄ España',
+  },
+
+  fleet: {
+    kicker: 'Flota',
+    title: 'Dos tamaños, el mismo equipamiento',
+    lead: 'Elegimos el vehículo según la mercancía: 3,5 t para volumen y palés, 2,5 t para envíos más pequeños y rápidos. Los dos llevan plataforma elevadora y están equipados para ADR.',
+    hint: 'Pasa el ratón por un vehículo para bajar su plataforma.',
+    items: [
+      {
+        kind: '35',
+        name: 'Camión caja 3,5 t',
+        tag: 'Plataforma · ADR',
+        // TO CONFIRM: all figures
+        specs: [
+          ['Carga útil', 'hasta unos 1.000 kg'],
+          ['Caja', 'unos 4,2 × 2,1 × 2,2 m'],
+          ['Europalés', 'hasta 8'],
+          ['Plataforma', 'hasta 500 kg'],
         ],
       },
       {
-        icon: 'depot',
-        title: 'Almacenes en Europa',
-        text: 'Burgos, Brașov y Reino Unido, además de bases en el resto de la red. Tu mercancía tiene dónde recogerse y desde dónde seguir su ruta.',
-        chips: ['Burgos', 'Brașov', 'Reino Unido'],
-      },
-      {
-        icon: 'van',
-        title: 'Flota de 2,5 t y 3,5 t',
-        text: 'Trabajamos con vehículos de 2,5 t y de 3,5 t y elegimos el adecuado para el volumen y el peso de tu mercancía.',
-        chips: ['2,5 t', '3,5 t'],
+        kind: '25',
+        name: 'Furgón caja 2,5 t',
+        tag: 'Plataforma · ADR',
+        // TO CONFIRM: all figures
+        specs: [
+          ['Carga útil', 'hasta unos 700 kg'],
+          ['Caja', 'unos 3,2 × 1,8 × 1,9 m'],
+          ['Europalés', 'hasta 4'],
+          ['Plataforma', 'hasta 500 kg'],
+        ],
       },
     ],
+    note: 'Cifras orientativas; confirmamos la capacidad exacta con el presupuesto.',
   },
 
   services: {
@@ -134,26 +219,17 @@ export default {
   coverage: {
     kicker: 'Almacenes y cobertura',
     title: 'Almacenes y bases en Europa',
-    lead: 'Los almacenes de Burgos, Brașov y Reino Unido son los puntos de apoyo de la red. Desde ellos y desde las demás bases cubrimos 33 ciudades en 15 países.',
+    lead: 'Los almacenes de Luton, Burgos y Brașov son los puntos de apoyo de la red: allí se recoge la mercancía, se agrupa y sigue su ruta. Desde ellos y desde las demás bases cubrimos las ciudades de abajo.',
     depotTag: 'Almacén',
-    // `city` must match the spelling used in `regions` below, so the city gets marked there too.
+    // `id` and `near` are city ids from src/network.mjs.
     depots: [
-      { city: 'Burgos', country: 'España', near: ['Madrid', 'Oporto', 'Lisboa'] },
-      { city: 'Brașov', country: 'Rumanía', near: ['Bucarest', 'Sofía', 'Atenas'] },
-      { city: 'Reino Unido', country: '', near: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton'] },
+      { id: 'luton', country: 'Reino Unido', near: ['glasgow', 'liverpool', 'cardiff', 'dublin'] },
+      { id: 'burgos', country: 'España', near: ['madrid', 'porto', 'lisbon'] },
+      { id: 'brasov', country: 'Rumanía', near: ['bucharest', 'sofia', 'athens'] },
     ],
     citiesTitle: 'Ciudades con bases y rutas frecuentes',
     stripLabel: 'Almacenes y bases',
     other: { title: '¿Otro destino?', text: 'Si tu ciudad no está en la lista, pregúntanos: casi siempre llegamos también allí.', cta: 'Pregúntanos' },
-    regions: [
-      { name: 'Reino Unido e Irlanda', cities: ['Aberdeen', 'Glasgow', 'Liverpool', 'Cardiff', 'Luton', 'Dublín'] },
-      { name: 'Escandinavia', cities: ['Oslo', 'Estocolmo', 'Gotemburgo', 'Copenhague'] },
-      { name: 'Benelux y Alemania', cities: ['Róterdam', 'Gante', 'Hamburgo', 'Wuppertal', 'Karlsruhe', 'Núremberg'] },
-      { name: 'Francia', cities: ['París', 'Lyon', 'Marsella'] },
-      { name: 'España y Portugal', cities: ['Burgos', 'Madrid', 'Oporto', 'Lisboa'] },
-      { name: 'Italia', cities: ['Turín', 'Milán', 'Bolonia'] },
-      { name: 'Rumanía, Bulgaria y Grecia', cities: ['Brașov', 'Bucarest', 'Sofía', 'Atenas', 'Lefkada', 'Zakynthos', 'Creta'] },
-    ],
   },
 
   steps: {
@@ -171,6 +247,40 @@ export default {
       {
         title: 'Recogemos y entregamos',
         text: 'El vehículo va a tu puerta, la mercancía sale directa a su destino y te avisamos en cuanto se entrega.',
+      },
+    ],
+  },
+
+  faq: {
+    kicker: 'Preguntas',
+    title: 'Lo que nos preguntan los clientes',
+    items: [
+      {
+        q: '¿Qué mercancías ADR transportáis?',
+        // TO CONFIRM: classes excluded
+        a: 'Mercancías peligrosas embaladas: bidones, garrafas, GRG y palés, dentro de los límites permitidos para vehículos ligeros. Envíanos el número ONU y la clase ADR con la solicitud y te lo confirmamos enseguida. No transportamos explosivos (clase 1) ni material radiactivo (clase 7).',
+      },
+      {
+        q: '¿Necesito muelle de carga o carretilla?',
+        a: 'No. Nuestros vehículos llevan plataforma elevadora hidráulica, así que la mercancía sube y baja directamente desde el suelo, incluso en direcciones sin muelle de carga.',
+      },
+      {
+        q: '¿Cuánto tarda un envío Reino Unido – España?',
+        // TO CONFIRM: transit time
+        a: 'Normalmente 2–3 días puerta a puerta, según la dirección de recogida, el cruce Dover – Calais y los trámites de aduana. Para mercancía urgente salimos lo antes posible.',
+      },
+      {
+        q: '¿Vais a ciudades que no están en la lista?',
+        a: 'Casi siempre, sí. La lista muestra las ciudades donde tenemos bases y rutas frecuentes; envíanos la dirección exacta y te decimos cómo podemos cubrirla.',
+      },
+      {
+        q: '¿Cómo se calcula el precio?',
+        a: 'Según la distancia, el peso y el volumen, la urgencia del envío y los requisitos especiales, como ADR o plataforma elevadora. Recibes un precio claro, sin costes ocultos.',
+      },
+      {
+        q: '¿Os ocupáis de los trámites de aduana tras el Brexit?',
+        // TO CONFIRM
+        a: 'Los envíos entre el Reino Unido y la UE necesitan declaraciones de exportación e importación. Trabajamos con tu agente de aduanas, o te ponemos en contacto con uno, para que la mercancía cruce la frontera sin retrasos.',
       },
     ],
   },
@@ -211,7 +321,7 @@ export default {
   },
 
   footer: {
-    tagline: 'Transporte exprés internacional de mercancías, con plataforma elevadora y ADR. Desde 2013.',
+    tagline: 'Transporte exprés internacional de mercancías, con plataforma elevadora y ADR. Reino Unido ⇄ España y toda Europa, desde 2013.',
     navTitle: 'Navegación',
     contactTitle: 'Contacto',
     langTitle: 'Idioma',

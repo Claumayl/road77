@@ -17,3 +17,6 @@ Thumbs.db
 
 # copy of the previous live site, downloaded before the first deploy
 backup/
+
+# map data downloaded by tools/map.mjs (Natural Earth)
+design/geo/

@@ -45,7 +45,7 @@
 
   function markActive() {
     var line = window.innerHeight * 0.35;
-    var current = targets[0];
+    var current = null; // at the top of the page (the hero) no entry is lit
     targets.forEach(function (t) {
       if (t.el.getBoundingClientRect().top <= line) current = t;
     });
@@ -65,12 +65,75 @@
 
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // --- hero animation: stop it while the picture is off screen ---
-  var fx = document.querySelector('.hero-fx');
-  if (fx && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      fx.classList.toggle('is-paused', !entries[0].isIntersecting);
-    }).observe(fx);
+  // --- hero: scrolling drives the trucks ---
+  // On computers the stage is pinned while .hero-track scrolls past (see style.css), and
+  // the progress p (0..1) runs over that stretch; elsewhere p runs while the stage scrolls
+  // out of view. CSS reads --p (truck positions, route drawing), --lane (road markings)
+  // and --roll (wheels); the marker on the map is moved along the main route here.
+  var stage = document.querySelector('.hero-stage');
+  var track = document.querySelector('.hero-track');
+  if (stage && track) {
+    var route = stage.querySelector('#mr');
+    var runner = stage.querySelector('.runner');
+    var stops = Array.prototype.slice.call(stage.querySelectorAll('[data-at]'));
+    var routeLen = route && route.getTotalLength ? route.getTotalLength() : 0;
+    var bigTruck = stage.querySelector('.slot-35 .truck');
+    var SPEED = 1.8; // road travelled per pixel scrolled
+    var DASH = 128; // length of one lane marking plus its gap, as in style.css
+    var wheelPx = 20;
+    var onScreen = true;
+    var ticking = false;
+
+    var measure = function () {
+      // wheels are 32 units in a drawing whose viewBox width is known
+      if (bigTruck) wheelPx = Math.max(6, (32 * bigTruck.getBoundingClientRect().width) / bigTruck.viewBox.baseVal.width);
+    };
+
+    var frame = function () {
+      ticking = false;
+      var r = track.getBoundingClientRect();
+      var h = stage.offsetHeight;
+      var top = header ? header.offsetHeight : 0;
+      var range = r.height - h > 10 ? r.height - h : h;
+      var p = Math.min(1, Math.max(0, (top - r.top) / range));
+      var dist = Math.max(0, window.scrollY) * SPEED;
+      stage.style.setProperty('--p', p.toFixed(4));
+      stage.style.setProperty('--lane', (-(dist % DASH)).toFixed(1) + 'px');
+      stage.style.setProperty('--roll', ((dist / wheelPx) * 57.2958).toFixed(1) + 'deg');
+      if (routeLen && runner) {
+        var at = route.getPointAtLength(p * routeLen);
+        runner.setAttribute('transform', 'translate(' + at.x.toFixed(1) + ' ' + at.y.toFixed(1) + ')');
+      }
+      stops.forEach(function (s) {
+        s.classList.toggle('reached', p > 0.002 && parseFloat(s.getAttribute('data-at')) <= p + 0.002);
+      });
+    };
+
+    var request = function () {
+      if (!ticking && onScreen) {
+        ticking = true;
+        window.requestAnimationFrame(frame);
+      }
+    };
+
+    if (!calm) {
+      measure();
+      frame();
+      window.addEventListener('scroll', request, { passive: true });
+      window.addEventListener('resize', function () {
+        measure();
+        request();
+      });
+    }
+
+    // nothing runs while the stage is off screen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[0].isIntersecting;
+        stage.classList.toggle('is-paused', !onScreen);
+        if (onScreen) request();
+      }).observe(stage);
+    }
   }
 
   // --- sections fade in as they are scrolled to ---
@@ -87,6 +150,7 @@
       { rootMargin: '0px 0px -8% 0px' }
     );
     var groups = '.section-head, .caps > li, .cards > li, .depots > li, .sub-title, .regions > li, .steps > li, ' +
+      '.route-line > li, .route-foot, .fleet > li, .faq details, ' +
       '.story-side, .story-text, .contact-info, .quote-form, .stats > div';
     Array.prototype.forEach.call(document.querySelectorAll(groups), function (el) {
       if (el.getBoundingClientRect().top < window.innerHeight) return;

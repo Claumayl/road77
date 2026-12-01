@@ -1,10 +1,12 @@
 // Page templates. Each function returns a complete HTML document as a string.
-// Text comes from src/content/<lang>.mjs, company details from src/site.mjs,
-// the logo from src/logo.mjs and the animated drawings from src/scenes.mjs.
+// Text comes from src/content/<lang>.mjs, company details from src/site.mjs, the
+// cities and routes from src/network.mjs, the logo from src/logo.mjs and the drawings
+// (map, trucks, tail lift) from src/scenes.mjs.
 
 import { site } from './site.mjs';
 import { logo } from './logo.mjs';
-import { heroFx, liftScene } from './scenes.mjs';
+import { DEPOTS, REGIONS, cityCount, countryCount } from './network.mjs';
+import { adrSign, heroScene, liftScene, svgDefs, truck } from './scenes.mjs';
 
 const esc = (s) =>
   String(s)
@@ -27,6 +29,7 @@ const icons = {
   adr: '<path d="M12 2.500 21.500 12 12 21.500 2.500 12z"/><path d="M12 7.500c.700 2.300 2.800 3.100 2.800 5.500a2.800 2.800 0 0 1-5.600 0c0-1.100.500-1.800 1.100-2.500.300.900.800 1.100 1.100.900-.300-1.400 0-2.800.600-3.900z"/>',
   depot: '<path d="M3 20.500V9.500l9-5 9 5v11"/><path d="M7 20.500v-7.500h10v7.500M7 16.700h10"/>',
   check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  ferry: '<path d="M3 15.500 4.800 20h14.400l1.800-4.500zM6 15.500V10h12v5.500M9 10V6.500h6V10M12 3.500v3"/>',
 };
 const icon = (name, cls = 'icon') =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
@@ -37,7 +40,7 @@ const langHref = (code, base) =>
 const absUrl = (code) =>
   code === site.languages[0] ? `${site.url}/` : `${site.url}/${code}/`;
 
-function head(t, { base, version, robots }) {
+function head(t, { base, version, robots, home }) {
   const img = `${site.url}/assets/img/og.jpg`;
   const alternates = site.languages
     .map((c) => `<link rel="alternate" hreflang="${c}" href="${absUrl(c)}">`)
@@ -52,9 +55,22 @@ function head(t, { base, version, robots }) {
     image: img,
     foundingDate: String(site.founded),
     description: t.meta.description,
+    areaServed: 'Europe',
   };
+  const faq = home && {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: t.faq.items.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+  // JSON inside <script>: "<" is escaped so no text can close the tag early.
+  const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className += ' js';</script>
   <title>${esc(t.meta.title)}</title>
   <meta name="description" content="${esc(t.meta.description)}">
   ${robots ? `<meta name="robots" content="${robots}">` : `<link rel="canonical" href="${absUrl(t.code)}">
@@ -76,8 +92,10 @@ function head(t, { base, version, robots }) {
   <link rel="apple-touch-icon" href="${base}assets/img/apple-touch-icon.png">
   <link rel="preload" href="${base}assets/fonts/barlow-condensed-latin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${base}assets/fonts/barlow-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  ${home ? `<link rel="preload" href="${base}assets/img/europe-map.svg?v=${version}" as="image" type="image/svg+xml">` : ''}
   <link rel="stylesheet" href="${base}assets/css/style.css?v=${version}">
-  ${robots ? '' : `<script type="application/ld+json">${JSON.stringify(ld)}</script>`}`;
+  ${robots ? '' : `<script type="application/ld+json">${json(ld)}</script>`}
+  ${faq ? `<script type="application/ld+json">${json(faq)}</script>` : ''}`;
 }
 
 function langSwitch(t, base, cls) {
@@ -94,8 +112,8 @@ function langSwitch(t, base, cls) {
 
 function header(t, base, home) {
   const links = [
-    ['top', t.nav.home],
     ['capabilities', t.nav.capabilities],
+    ['route', t.nav.route],
     ['services', t.nav.services],
     ['coverage', t.nav.coverage],
     ['about', t.nav.about],
@@ -138,9 +156,12 @@ function footer(t, base, home) {
       <h2 class="footer-title">${esc(t.footer.navTitle)}</h2>
       <ul class="footer-list">
         <li><a href="${home}#capabilities">${esc(t.capabilities.title)}</a></li>
+        <li><a href="${home}#route">${esc(t.hero.routeLabel)}</a></li>
+        <li><a href="${home}#fleet">${esc(t.fleet.kicker)}</a></li>
         <li><a href="${home}#services">${esc(t.nav.services)}</a></li>
         <li><a href="${home}#coverage">${esc(t.coverage.kicker)}</a></li>
         <li><a href="${home}#about">${esc(t.nav.about)}</a></li>
+        <li><a href="${home}#faq">${esc(t.faq.kicker)}</a></li>
         <li><a href="${home}#contact">${esc(t.nav.quote)}</a></li>
       </ul>
     </div>
@@ -221,31 +242,50 @@ function quoteForm(t, base) {
 export function renderHome(t, { base, version }) {
   const img = `${base}assets/img/`;
   const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t.contact.whatsappText)}`;
-  const depotCities = new Set(t.coverage.depots.map((d) => d.city));
-  const cities = t.coverage.regions.flatMap((r) => r.cities);
-  // The moving strip under the picture: the list twice in a row, so it loops without a gap.
+  const names = t.cityNames;
+  const isDepot = (id) => DEPOTS.includes(id);
+  const cityLi = (id, mark) =>
+    isDepot(id) ? `<li class="is-depot">${icon('depot')}${esc(names[id])}</li>` : `<li>${mark}${esc(names[id])}</li>`;
+  // The moving strip under the hero: the list twice in a row, so it loops without a gap.
+  const cities = REGIONS.flatMap((r) => r.cities);
   const stripList = (hidden) => `<ul class="ticker-list"${hidden ? ' aria-hidden="true"' : ''}>
-          ${cities.map((c) => `<li${depotCities.has(c) ? ' class="is-depot"' : ''}>${depotCities.has(c) ? icon('depot') : ''}${esc(c)}</li>`).join('')}
+          ${cities.map((id) => cityLi(id, '')).join('')}
         </ul>`;
   const title = Array.isArray(t.hero.title) ? t.hero.title.join('<br>') : t.hero.title;
+  const count = { cities: cityCount, countries: countryCount };
+  const depotNames = new Set(DEPOTS.map((id) => names[id]));
 
   return `<!doctype html>
 <html lang="${t.code}">
 <head>
-  ${head(t, { base, version })}
+  ${head(t, { base, version, home: true })}
 </head>
 <body>
+${svgDefs()}
 ${header(t, base, '')}
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-visual">
-      <picture>
-        <source media="(max-width: 640px)" srcset="${img}hero-mobile.webp" type="image/webp" width="970" height="620">
-        <source srcset="${img}hero-1280.webp 1280w, ${img}hero-2048.webp 2048w" sizes="100vw" type="image/webp">
-        <img src="${img}hero-1600.jpg" width="2048" height="870" alt="${esc(t.hero.imageAlt)}" fetchpriority="high">
-      </picture>
-      ${heroFx(t)}
+    <div class="hero-track">
+      <div class="hero-stage">
+        ${heroScene(t, base, version)}
+        <div class="hero-copy">
+          <div class="wrap">
+            <div class="hero-text">
+              <p class="eyebrow">${esc(t.hero.eyebrow)}</p>
+              <h1 id="hero-title">${title}</h1>
+              <p class="lead">${esc(t.hero.lead)}</p>
+              <div class="actions">
+                <a class="btn btn-primary btn-lg" href="#contact">${esc(t.hero.primary)} ${icon('arrow')}</a>
+                <a class="btn btn-ghost btn-lg" href="tel:${site.phoneRaw}" aria-label="${esc(t.hero.secondary)}: ${esc(site.phone)}">${icon('phone')} <span class="call-label">${esc(t.hero.secondary)}:</span> ${esc(site.phone)}</a>
+              </div>
+              <ul class="hero-points">
+                ${t.hero.points.map((p) => `<li>${icon('check')}${esc(p)}</li>`).join('\n                ')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="city-strip">
       <div class="wrap strip-row">
@@ -256,23 +296,8 @@ ${header(t, base, '')}
         </div>
       </div>
     </div>
-    <div class="wrap hero-main">
-      <div class="hero-copy">
-        <p class="eyebrow">${esc(t.hero.eyebrow)}</p>
-        <h1 id="hero-title">${title}</h1>
-        <p class="lead">${esc(t.hero.lead)}</p>
-        <div class="actions">
-          <a class="btn btn-primary btn-lg" href="#contact">${esc(t.hero.primary)} ${icon('arrow')}</a>
-          <a class="btn btn-ghost btn-lg" href="tel:${site.phoneRaw}">${icon('phone')} ${esc(t.hero.secondary)}: ${esc(site.phone)}</a>
-        </div>
-      </div>
-      <figure class="lift-card">
-        ${liftScene(t)}
-        <figcaption>${esc(t.lift.caption)}</figcaption>
-      </figure>
-    </div>
     <dl class="wrap stats">
-      ${t.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('\n      ')}
+      ${t.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value ?? count[s.count])}</dd></div>`).join('\n      ')}
     </dl>
   </section>
 
@@ -286,15 +311,73 @@ ${header(t, base, '')}
       <ul class="caps">
         ${t.capabilities.items
           .map(
-            (c) => `<li class="cap${c.points ? ' cap-key' : ''}">
-          ${icon(c.icon, 'icon cap-icon')}
-          <h3>${esc(c.title)}</h3>
+            (c) => `<li class="cap cap-key">
+          ${c.visual === 'lift'
+            ? `<figure class="cap-visual lift-card">
+            ${liftScene(t)}
+            <figcaption>${esc(t.lift.caption)}</figcaption>
+          </figure>`
+            : `<div class="cap-visual adr-card">${adrSign()}</div>`}
+          <div class="cap-title">${icon(c.icon, 'icon cap-icon')}<h3>${esc(c.title)}</h3></div>
           <p>${esc(c.text)}</p>
-          ${c.points ? `<ul class="ticks">${c.points.map((p) => `<li>${icon('check')}${esc(p)}</li>`).join('')}</ul>` : ''}${c.chips ? `<ul class="tags">${c.chips.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+          <ul class="ticks">${c.points.map((p) => `<li>${icon('check')}${esc(p)}</li>`).join('')}</ul>
         </li>`
           )
           .join('\n        ')}
       </ul>
+    </div>
+  </section>
+
+  <section class="section route-sec" id="route" aria-labelledby="route-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">${esc(t.route.kicker)}</p>
+        <h2 id="route-title">${esc(t.route.title)}</h2>
+        <p class="lead">${esc(t.route.lead)}</p>
+      </header>
+      <ol class="route-line">
+        ${t.route.stops
+          .map((s) => {
+            const kind = depotNames.has(s.name) ? 'depot' : s.name === t.hero.crossing ? 'ferry' : 'pin';
+            return `<li${kind === 'depot' ? ' class="is-depot"' : ''}>
+          <span class="route-dot" aria-hidden="true">${icon(kind)}</span>
+          <h3>${esc(s.name)}</h3>
+          <p>${esc(s.note)}</p>
+        </li>`;
+          })
+          .join('\n        ')}
+      </ol>
+      <div class="route-foot">
+        <dl class="route-facts">
+          ${t.route.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('\n          ')}
+        </dl>
+        <a class="btn btn-primary btn-lg" href="#contact">${esc(t.route.cta)} ${icon('arrow')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="fleet" aria-labelledby="fleet-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">${esc(t.fleet.kicker)}</p>
+        <h2 id="fleet-title">${esc(t.fleet.title)}</h2>
+        <p class="lead">${esc(t.fleet.lead)}</p>
+      </header>
+      <ul class="fleet">
+        ${t.fleet.items
+          .map(
+            (v) => `<li class="vehicle">
+          <div class="vehicle-art">${truck(v.kind, { deploy: true })}</div>
+          <p class="vehicle-tag">${esc(v.tag)}</p>
+          <h3>${esc(v.name)}</h3>
+          <dl class="specs">
+            ${v.specs.map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('\n            ')}
+          </dl>
+        </li>`
+          )
+          .join('\n        ')}
+      </ul>
+      <p class="fleet-note">${esc(t.fleet.note)} <span class="fleet-hint">${esc(t.fleet.hint)}</span></p>
     </div>
   </section>
 
@@ -333,22 +416,20 @@ ${header(t, base, '')}
             (d) => `<li class="depot">
           ${icon('depot', 'icon depot-icon')}
           <p class="depot-tag">${esc(t.coverage.depotTag)}</p>
-          <h3>${esc(d.city)}${d.country ? ` <span>${esc(d.country)}</span>` : ''}</h3>
-          <p class="depot-near">${d.near.map(esc).join(' · ')}</p>
+          <h3>${esc(names[d.id])} <span>${esc(d.country)}</span></h3>
+          <p class="depot-near">${d.near.map((id) => esc(names[id])).join(' · ')}</p>
         </li>`
           )
           .join('\n        ')}
       </ul>
       <h3 class="sub-title">${esc(t.coverage.citiesTitle)}</h3>
       <ul class="regions">
-        ${t.coverage.regions
-          .map(
-            (r) => `<li class="region">
-          <h4>${esc(r.name)}</h4>
-          <ul class="chips">${r.cities.map((c) => (depotCities.has(c) ? `<li class="is-depot">${icon('depot')}${esc(c)}</li>` : `<li>${icon('pin')}${esc(c)}</li>`)).join('')}</ul>
+        ${REGIONS.map(
+          (r) => `<li class="region">
+          <h4>${esc(t.regionNames[r.id])}</h4>
+          <ul class="chips">${r.cities.map((id) => cityLi(id, icon('pin'))).join('')}</ul>
         </li>`
-          )
-          .join('\n        ')}
+        ).join('\n        ')}
         <li class="region region-other">
           <h4>${esc(t.coverage.other.title)}</h4>
           <p>${esc(t.coverage.other.text)}</p>
@@ -391,6 +472,25 @@ ${header(t, base, '')}
       </div>
       <div class="story-text">
         ${t.story.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n        ')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <header class="section-head">
+        <p class="kicker">${esc(t.faq.kicker)}</p>
+        <h2 id="faq-title">${esc(t.faq.title)}</h2>
+      </header>
+      <div class="faq">
+        ${t.faq.items
+          .map(
+            (f) => `<details>
+          <summary>${esc(f.q)}</summary>
+          <p>${esc(f.a)}</p>
+        </details>`
+          )
+          .join('\n        ')}
       </div>
     </div>
   </section>

@@ -39,41 +39,82 @@ The 2014 site's files are still in `public_html` (`despre.html`, `servicii.html`
 Phone, e-mail, WhatsApp number and registration details are in `src/site.mjs`. They
 were copied from the 2014 site, so confirm they are still current.
 
+## Facts to confirm
+
+Some text was filled in when the site was redesigned (December 2026) and states facts
+that Road77 still has to check. Every such line is marked `TO CONFIRM` in the three
+files in `src/content/`:
+
+- UK ⇄ Spain transit time (2–3 days door to door) and weekly departures
+- help with customs papers after Brexit
+- a tail lift on every vehicle
+- the fleet figures: payload, box size, Euro pallets, tail lift capacity
+- the ADR classes that are not carried (1 and 7)
+
 ## Where things are
 
 | Path | What it is |
 | --- | --- |
 | `src/site.mjs` | Phone, e-mail, WhatsApp, domain, language list |
 | `src/content/ro.mjs`, `en.mjs`, `es.mjs` | Every piece of text, one file per language |
+| `src/network.mjs` | The cities (coordinates), depots, the main route, the other routes, the regions |
+| `src/geo.mjs` | The map projection, shared by the map and everything drawn on it |
 | `src/page.mjs` | The page layout (HTML) |
 | `src/logo.mjs` | The shield logo, drawn as vector shapes |
-| `src/scenes.mjs` | The animated layer over the hero picture, and the tail lift drawing |
+| `src/scenes.mjs` | The drawings: the map overlay, the trucks, the ADR signs, the tail lift scene |
+| `src/assets/img/europe-map.svg` | The map of Europe, made by `tools/map.mjs` (do not edit by hand) |
 | `src/assets/css/style.css` | All styling and all animation |
-| `src/assets/js/main.js` | Mobile menu, active menu entry, scroll effects, quote form |
+| `src/assets/js/main.js` | Mobile menu, active menu entry, the scroll-driven hero, reveal effects, quote form |
 | `src/static/` | Files copied as they are: `quote.php`, `.htaccess`, `favicon.ico` |
 | `design/` | The two original images the site was built from |
-| `tools/images.py` | Recreates the photos in `src/assets/img/` from `design/` (needs Python + Pillow) |
+| `tools/map.mjs` | Draws `europe-map.svg` from Natural Earth data (needs Node; downloads the data once) |
+| `tools/og.py` | Makes the social preview `og.jpg` from the built page (needs Python + Pillow, Chrome) |
+| `tools/images.py` | Recreates the brand images in `src/assets/img/` from `design/` (needs Python + Pillow) |
 | `tools/icons.py` | Recreates the icon files from the logo (needs Python + Pillow, Node, Chrome) |
 | `tools/deploy.py` | Uploads `dist/` to the server, backs up the server (needs Python) |
 
-To change text, edit the three files in `src/content/` and rebuild. To add a city,
-add it to `coverage.regions` in each language file; the moving strip under the hero
-picture is built from the same list.
+To change text, edit the three files in `src/content/` and rebuild.
 
-Depots are listed in `coverage.depots` in each language file. A depot whose `city`
-is spelled the same as a city in `coverage.regions` is also marked in yellow in the
-city lists and in the strip.
+To add a city: give it an id, its coordinates and the place of its name on the map in
+`CITIES` in `src/network.mjs`, add the id to one of the `REGIONS` (and to a route in
+`ROUTES` if it should be joined up on the map), then add its name to `cityNames` in
+each language file. The city lists, the moving strip under the hero and the
+"cities" and "countries" numbers are all worked out from `src/network.mjs`.
 
-## The animated hero picture
+Depots are listed in `DEPOTS` in `src/network.mjs` (Luton, Burgos, Brașov) and shown
+with a yellow tag on the map, in yellow in the city lists, and as cards in
+`coverage.depots` in each language file. Where each tag sits on the map is set in
+`DEPOT_TAGS` in `src/scenes.mjs`.
 
-The picture itself is a still image. The pulsing pins, the light streaks and the
-depot tags are a separate layer on top, placed in `src/scenes.mjs` using the pixel
-positions of the 2048 x 870 picture. If the hero picture is replaced or cropped
-differently (see `tools/images.py`), those positions have to be measured again, and
-so does the phone crop written in `style.css` under `.hero-fx`.
+## The top of the page: map, route and trucks
 
-Visitors who have "reduce motion" switched on in their system get the still picture,
-a static city list and the lift drawing at rest.
+The map is a real map of Europe: country outlines, coastlines, rivers, lakes and
+major roads from [Natural Earth](https://www.naturalearthdata.com/) (public domain),
+in the projection the EU uses for maps of Europe. `node tools/map.mjs` draws it into
+`src/assets/img/europe-map.svg`; it has no text, so one file serves all languages.
+The first run downloads the data into `design/geo/` (git-ignored).
+
+Everything on top of the map is drawn by `src/scenes.mjs` in the same map units, from
+the coordinates in `src/network.mjs`: country and sea names, the network, the main
+route UK ⇄ Spain (Luton – Dover – Calais – Paris – Bordeaux – Burgos – Madrid) in
+yellow, the city names and the depot tags. The two trucks (3.5 t box truck, 2.5 t box
+van) are drawn there too, each with its folded tail lift, the orange ADR plate at the
+back and a class 3 placard on the side.
+
+On computers (1100 px and wider) the hero stays in place while the page scrolls on for
+60% of a screen. During that stretch `main.js` sets `--p` from 0 to 1: the trucks
+drive (the 2.5 t overtakes), the wheels turn, the road markings run, the white line
+draws the route from Luton to Madrid and the small truck marker travels along it. On
+tablets and phones the page scrolls normally and the same motion plays while the hero
+leaves the screen. The phone and tablet framing of the map is set in `style.css`
+under `.map-wrap`.
+
+Visitors who have "reduce motion" switched on get a still scene with no pin, a static
+city list and the lift drawing at rest. Without JavaScript the scene is complete and
+nothing is pinned.
+
+After a change to the hero, run `python tools/og.py` (after `node build.mjs`) to
+refresh the picture shown when the site is shared.
 
 ## The logo
 

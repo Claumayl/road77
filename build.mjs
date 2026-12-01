@@ -21,9 +21,9 @@ for (const code of site.languages) {
   content[code] = (await import(`./src/content/${code}.mjs`)).default;
 }
 
-// Version stamp for CSS/JS URLs, so browsers pick up changes after each deploy.
+// Version stamp for the CSS, JS and map URLs, so browsers pick up changes after each deploy.
 const hash = createHash('sha1');
-for (const f of ['assets/css/style.css', 'assets/js/main.js']) hash.update(await readFile(join(src, f)));
+for (const f of ['assets/css/style.css', 'assets/js/main.js', 'assets/img/europe-map.svg']) hash.update(await readFile(join(src, f)));
 const version = hash.digest('hex').slice(0, 8);
 
 await rm(dist, { recursive: true, force: true });
