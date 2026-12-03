@@ -142,8 +142,17 @@ many hosts refuse to send.
 
 ## HTTPS
 
-The site answers on both http:// and https:// (the certificate is valid).
-`src/static/.htaccess` contains a commented-out rule that forces HTTPS.
+`src/static/.htaccess` sends every http:// request to https:// (301), except
+`/.well-known/`, which AutoSSL uses to renew the certificate.
+
+## road77.eu
+
+road77.eu (and www.road77.eu) is an alias of road77.ro in cPanel: it serves the same
+`public_html`, so one deploy updates both. Its DNS is at EuroDNS, with an A record
+pointing to the hosting server (93.114.248.78); if the hosting company moves the
+account to another IP, update that record too. One Let's Encrypt certificate from
+AutoSSL covers both domains. Every page's canonical link points to road77.ro, so
+search engines treat .ro as the main address.
 
 ## Fonts
 

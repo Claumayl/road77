@@ -17,12 +17,15 @@ Redirect 302 /precomanda.html /#contact
 Redirect 302 /contact.html /#contact
 Redirect 302 /intrebari.html /
 
-# Uncomment once the SSL certificate is active on the hosting account:
-# <IfModule mod_rewrite.c>
-#   RewriteEngine On
-#   RewriteCond %{HTTPS} !=on
-#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# </IfModule>
+# Send every plain-http request to https, on whichever domain it came in on
+# (road77.ro, road77.eu, www.*). AutoSSL's certificate checks under /.well-known/
+# are left on http so renewals keep working.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
 
 <IfModule mod_mime.c>
   AddType image/webp .webp
